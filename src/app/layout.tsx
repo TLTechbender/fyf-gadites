@@ -1,24 +1,31 @@
 import type { Metadata } from "next";
+import { Barlow_Condensed, DM_Sans } from "next/font/google";
 import "./globals.css";
 
+const barlow = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["800", "900"],
+  variable: "--font-barlow",
+  display: "swap",
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600", "700", "800"],
+  variable: "--font-dm",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: "FYF 4.0 — Fresh, Young & Fervent | Official Registration",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? ""),
+  title: "FYF — Fresh, Young & Fervent | Official Registration",
   description:
-    "Your campus journey starts here. Register for FYF 4.0 with The FYF Trybe, Obafemi Awolowo University.",
+    "Your campus journey starts here. Register for FYF with The FYF Trybe, University Of Ibadan.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap"
-        />
-      </head>
+    <html lang="en" className={`${barlow.variable} ${dmSans.variable}`} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

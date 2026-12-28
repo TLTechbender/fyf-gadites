@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { EditContext } from "@/components/landing/edit-context";
-import { LandingPage } from "@/components/landing/LandingPage";
-import type { SiteContent } from "@/content/schema";
-import "./edit.css";
+import { EditContext } from "@/features/preview/lib/editContext";
+import { LandingPage } from "@/features/preview/components/LandingPage";
+import type { SiteContent } from "@/shared/content/siteContentSchema";
+import { AppProviders } from "@/shared/lib/queryClientProvider";
 
 /**
  * Rendered inside the admin's preview iframe. The parent editor sends the
@@ -48,9 +48,15 @@ export default function PreviewPage() {
     );
   }
 
+
+  /** Todo:
+   * I hate the context api, depending on if I learn that new technique or zustand, would do one or the other
+   */
   return (
-    <EditContext.Provider value={{ editMode: true, change }}>
-      <LandingPage content={content} />
-    </EditContext.Provider>
+    <AppProviders>
+      <EditContext.Provider value={{ editMode: true, change }}>
+        <LandingPage content={content} />
+      </EditContext.Provider>
+    </AppProviders>
   );
 }

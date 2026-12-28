@@ -1,6 +1,6 @@
 "use client";
 
-import type { SiteContent } from "@/content/schema";
+import type { SiteContent } from "@/shared/content/siteContentSchema";
 import { Header } from "./header";
 import { Hero, Ticker } from "./hero";
 import { About, Gallery } from "./about";
@@ -15,7 +15,10 @@ import { Closing, Footer } from "./closing";
 export function LandingPage({ content }: { content: SiteContent }) {
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a
+        className="fixed -top-22.5 left-5 z-50 rounded-md bg-yellow p-3.5 focus:top-2.5"
+        href="#main"
+      >
         Skip to content
       </a>
       <Header content={content} />
