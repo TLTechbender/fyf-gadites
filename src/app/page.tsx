@@ -1,26 +1,36 @@
 import type { Metadata } from "next";
-import { cache } from "react";
-import { LandingPage } from "@/components/landing/LandingPage";
-import { getStore } from "@/lib/store";
-import { seedContent } from "@/content/seed";
+import { PublicLandingPage } from "@/features/landing/components/PublicLandingPage";
+import { SiteInactive } from "@/features/landing/components/SiteInactive";
+import { store } from "@/shared/lib/supabaseStore";
 
-export const dynamic = "force-dynamic";
 
-const getLiveContent = cache(async () => {
+
+export const revalidate = 3600;
+
+const inactiveMetadata: Metadata = {
+  title: "FYF — Registration Currently Inactive",
+  description:
+    "This page isn't active right now. The current season may have wrapped up, or we're cooking up the next one. Please check back soon.",
+  alternates: { canonical: "/" },
+};
+
+async function getLiveContent() {
   try {
-    const edition = await getStore().getLiveEdition();
-    return edition?.published ?? seedContent;
+    const edition = await store.getLiveEdition();
+    return edition?.published ?? null;
   } catch {
-    // Database unreachable: still serve a complete page.
-    return seedContent;
+    return null;
   }
-});
+}
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { seo } = await getLiveContent();
+  const content = await getLiveContent();
+  if (!content) return inactiveMetadata;
+  const { seo } = content;
   return {
     title: seo.title,
     description: seo.description,
+    alternates: { canonical: "/" },
     openGraph: {
       title: seo.ogTitle,
       description: seo.ogDescription,
@@ -34,12 +44,17 @@ export async function generateMetadata(): Promise<Metadata> {
         },
       ],
     },
-    twitter: { card: seo.twitterCard },
+    twitter: { card: "summary_large_image" },
     icons: { icon: seo.favicon.url },
   };
 }
 
 export default async function Home() {
   const content = await getLiveContent();
-  return <LandingPage content={content} />;
+  if (!content) return <SiteInactive />;
+  return (
+ 
+      <PublicLandingPage content={content} />
+
+  );
 }

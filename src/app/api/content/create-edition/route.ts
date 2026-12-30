@@ -1,6 +1,8 @@
-import { AppError, appResponse, catchAsync } from "@/lib/api/server";
-import { getAdminUser } from "@/lib/auth";
-import { getStore } from "@/lib/store";
+import { AppError, appResponse, catchAsync } from "@/shared/lib/apiUtilsServer";
+import { getAdminUser } from "@/features/admin/lib/adminSession";
+import { store } from "@/shared/lib/supabaseStore";
+
+
 
 export const POST = catchAsync(async (request) => {
   const user = await getAdminUser();
@@ -13,7 +15,7 @@ export const POST = catchAsync(async (request) => {
   if (!name) throw new AppError(400, "BAD_REQUEST", "Edition name is required.");
 
   try {
-    const edition = await getStore().createEdition({ name, cloneFromId: body?.cloneFromId });
+    const edition = await store.createEdition({ name, cloneFromId: body?.cloneFromId });
     return appResponse({ edition });
   } catch (error) {
     throw new AppError(

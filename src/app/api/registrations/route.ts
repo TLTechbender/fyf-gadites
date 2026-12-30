@@ -1,8 +1,6 @@
-import { AppError, appResponse, catchAsync } from "@/lib/api/server";
-import { getStore } from "@/lib/store";
-import { fieldErrors, registrationBodySchema } from "@/lib/validation";
-
-export const runtime = "nodejs";
+import { AppError, appResponse, catchAsync } from "@/shared/lib/apiUtilsServer";
+import { store } from "@/shared/lib/supabaseStore";
+import { buildRegistrationSchema, formErrors } from "@/features/landing/lib/registrationFormSchema";
 
 const hits = new Map<string, number[]>();
 
@@ -31,33 +29,32 @@ export const POST = catchAsync(async (request) => {
     throw new AppError(400, "BAD_REQUEST", "Invalid request body.");
   }
 
-  const parsed = registrationBodySchema.safeParse(body);
+  const edition = await store.getLiveEdition();
+  if (!edition) throw new AppError(500, "INTERNAL", "No live edition is configured.");
+
+  const parsed = buildRegistrationSchema(edition.published.registration.form.fields).safeParse(body);
   if (!parsed.success) {
     throw new AppError(422, "VALIDATION", "Please check the highlighted fields.", {
-      fieldErrors: fieldErrors(parsed.error),
+      fieldErrors: formErrors(parsed.error),
     });
   }
-  const data = parsed.data;
+  const data = parsed.data as Record<string, string | boolean>;
 
   // Honeypot: bots fill this hidden field. Pretend success, store nothing.
-  if (data.botField.trim()) {
+  if (String(data.botField ?? "").trim()) {
     return appResponse({ ok: true });
   }
 
+  const answers: Record<string, string | boolean> = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (key === "consent" || key === "botField") continue;
+    answers[key] = value;
+  }
+
   try {
-    await getStore().addRegistration(null, {
-      full_name: data.fullName,
-      nickname: data.nickname,
-      gender: data.gender,
-      whatsapp: data.whatsapp,
-      department: data.department,
-      faculty: data.faculty,
-      current_level: data.currentLevel,
-      hostel_address: data.hostelAddress,
-      expectations: data.expectations,
-      referral_source: data.referralSource,
-      told_friend: data.toldFriend,
-      consent: data.consent,
+    await store.addRegistration(edition.id, {
+      consent: data.consent === true,
+      answers,
     });
   } catch {
     throw new AppError(

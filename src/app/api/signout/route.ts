@@ -1,15 +1,8 @@
-import { cookies } from "next/headers";
-import { appResponse, catchAsync } from "@/lib/api/server";
-import { DEMO_COOKIE } from "@/lib/auth";
-import { createServerSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { appResponse, catchAsync } from "@/shared/lib/apiUtilsServer";
+import { createServerSupabase } from "@/shared/lib/supabaseClients";
 
 export const POST = catchAsync(async () => {
-  if (isSupabaseConfigured()) {
-    const supabase = await createServerSupabase();
-    await supabase.auth.signOut();
-  } else {
-    const jar = await cookies();
-    jar.delete(DEMO_COOKIE);
-  }
+  const supabase = await createServerSupabase();
+  await supabase.auth.signOut();
   return appResponse({ ok: true });
 });
