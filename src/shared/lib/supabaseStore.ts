@@ -1,19 +1,10 @@
 import { siteContentSchema, type EventEdition, type Registration, type SiteContent } from "@/shared/content/siteContentSchema";
-import { CORE_COLUMNS } from "@/shared/content/siteContentSchema";
 import { slugify } from "@/shared/lib/contentUtils";
 import { createAdminSupabase } from "./supabaseClients";
+import type { Tables } from "./database.types";
+import { mergeDeep } from "./mergeDeep";
 
-type EventRow = {
-  id: string;
-  slug: string;
-  name: string;
-  is_live: boolean;
-  published: unknown;
-  draft: unknown;
-  created_at: string;
-  updated_at: string;
-  published_at: string | null;
-};
+type EventRow = Tables<"events">;
 
 function mapEvent(row: EventRow): EventEdition {
   return {
@@ -21,8 +12,8 @@ function mapEvent(row: EventRow): EventEdition {
     slug: row.slug,
     name: row.name,
     isLive: row.is_live,
-    published: siteContentSchema.parse(row.published),
-    draft: siteContentSchema.parse(row.draft),
+    published: siteContentSchema.parse(mergeDeep({}, row.published)),
+    draft: siteContentSchema.parse(mergeDeep({}, row.draft)),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     publishedAt: row.published_at,
@@ -30,9 +21,9 @@ function mapEvent(row: EventRow): EventEdition {
 }
 
 export type CreateEditionInput = { name: string; cloneFromId?: string };
-export type RegistrationInput = Record<string, unknown> & { consent: boolean; answers?: Record<string, unknown> };
+export type RegistrationInput = { consent: boolean; answers: Record<string, string | boolean> };
 
-/** One store for all server-side Supabase content + registration operations. */
+
 export const store = {
   async listEditions(): Promise<EventEdition[]> {
     const db = createAdminSupabase();
@@ -107,6 +98,15 @@ export const store = {
     return mapEvent(data as EventRow);
   },
 
+  async unpublishAll(): Promise<void> {
+    const db = createAdminSupabase();
+    const { error } = await db
+      .from("events")
+      .update({ is_live: false })
+      .eq("is_live", true);
+    if (error) throw new Error(error.message);
+  },
+
   async createEdition(input: CreateEditionInput): Promise<EventEdition> {
     const db = createAdminSupabase();
     const editions = await this.listEditions();
@@ -148,15 +148,10 @@ export const store = {
       resolved = (data as { id: string } | null)?.id ?? null;
     }
     if (!resolved) throw new Error("No live edition to register for");
-    const core: Record<string, unknown> = {};
-    for (const col of CORE_COLUMNS) {
-      core[col] = (input as unknown as Record<string, unknown>)[col] ?? "";
-    }
     const { error } = await db.from("registrations").insert({
       event_id: resolved,
-      ...core,
       consent: input.consent,
-      answers: input.answers ?? {},
+      answers: input.answers,
     });
     if (error) throw new Error(error.message);
   },

@@ -22,11 +22,11 @@ import { useRevealInView } from "../hooks/useRevealInView";
 import { Confetti } from "./confetti";
 
 const fieldError =
-  "block text-[0.625rem] leading-[1.6] text-[#b42332]";
+  "block text-[0.625rem] leading-[1.6] text-admin-danger";
 const submitError =
-  "block rounded-md border border-[#eec6cc] bg-[#fff0f0] p-3.25 text-[0.75rem] leading-[1.7] text-[#a12232]";
+  "block rounded-md border border-[#eec6cc] bg-admin-danger-soft p-3.25 text-[0.75rem] leading-[1.7] text-[#a12232]";
 const inputBase =
-  "w-full min-w-0 rounded-md border border-[#dde3ec] bg-white px-3 py-3.25 text-[0.75rem] text-navy placeholder:text-[#8b92a1] [transition:border-color_0.2s,box-shadow_0.2s] focus:border-[#1598e8] focus:shadow-[0_0_0_0.1875rem_#1598e812] focus:outline-none [&[aria-invalid=true]]:border-[#b42332] max-phone:px-2.5 max-phone:py-3 max-phone:placeholder:text-[0.75rem]";
+  "w-full min-w-0 rounded-md border border-[#dde3ec] bg-white px-3 py-3.25 text-[0.75rem] text-navy placeholder:text-[#8b92a1] [transition:border-color_0.2s,box-shadow_0.2s] focus:border-admin-blue focus:shadow-[0_0_0_0.1875rem_#1598e812] focus:outline-none [&[aria-invalid=true]]:border-admin-danger max-phone:px-2.5 max-phone:py-3 max-phone:placeholder:text-[0.75rem]";
 const textInput = `${inputBase} max-phone:text-[1rem]`;
 const selectInput = `${inputBase} h-11 max-phone:h-11.75 max-phone:text-[0.75rem]`;
 const labelBase =
@@ -74,11 +74,11 @@ function FormField({
     <div className="flex min-w-0 flex-col gap-2">
       {id ? (
         <label htmlFor={id} className={labelBase}>
-          {label} <span aria-hidden="true" className="text-[#b42332]">*</span>
+          {label} <span aria-hidden="true" className="text-admin-danger">*</span>
         </label>
       ) : (
         <div className="text-[0.8125rem] font-bold">
-          {label} <span aria-hidden="true" className="text-[#b42332]">*</span>
+          {label} <span aria-hidden="true" className="text-admin-danger">*</span>
         </div>
       )}
       {children}
@@ -145,7 +145,7 @@ function FieldControl({
     return (
       <fieldset className="m-0 border-0 p-0" aria-invalid={Boolean(error)}>
         <legend className={labelBase}>
-          {field.label} {field.required && <span aria-hidden="true" className="text-[#b42332]">*</span>}
+          {field.label} {field.required && <span aria-hidden="true" className="text-admin-danger">*</span>}
         </legend>
         <div className="mt-3 flex gap-8.75">
           {field.options.map((o) => (
@@ -223,7 +223,7 @@ function FieldCascade({
     halfRow = [];
     rows.push(
       item(
-        <div className="grid grid-cols-[1fr_1fr] gap-4 max-tablet:gap-2.5 max-phone:gap-3">
+        <div className={`grid gap-4 max-tablet:gap-2.5 max-phone:gap-3 ${pair.length === 2 ? "grid-cols-[1fr_1fr] max-phone:grid-cols-1" : "grid-cols-1"}`}>
           {pair.map((f) => (
             <FieldControl key={f.id} field={f} register={register} error={errors[f.id]?.message} />
           ))}
@@ -323,7 +323,7 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
               OFFICIAL CONFIRMATION · {content.nav.brandMain} {content.nav.brandEdition}
             </motion.span>
             <motion.span
-              className="grid h-19 w-19 place-items-center rounded-full bg-[#def3ee] text-[#00867d]"
+              className="grid h-19 w-19 place-items-center rounded-full bg-admin-teal-soft text-admin-teal"
               variants={successIconPop}
               initial={reduced ? false : "hidden"}
               animate="visible"
@@ -363,7 +363,7 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
           >
             <div className="mb-6.25 flex items-center gap-3 border-b border-[#edf0f3] pb-6.25 max-tablet:gap-2.5 max-phone:mb-5.75 max-phone:pb-5.5">
               <motion.span
-                className="grid h-9.75 w-9.75 place-items-center rounded-[0.625rem] bg-[#eaf5fd] text-blue max-tablet:h-8.25 max-tablet:w-8.25 max-phone:h-9.25 max-phone:w-9.25"
+                className="grid h-9.75 w-9.75 place-items-center rounded-[0.625rem] bg-admin-blue-soft text-blue max-tablet:h-8.25 max-tablet:w-8.25 max-phone:h-9.25 max-phone:w-9.25"
                 aria-hidden="true"
                 variants={symbolPop}
                 initial={reduced ? false : "hidden"}
@@ -393,7 +393,7 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
             </p>
             <fieldset className="m-0 grid min-w-0 gap-5.25 border-0 p-0 max-phone:gap-5.5" disabled={isSubmitting}>
               <legend className="sr-only">{form.legend}</legend>
-              <p className="m-0 mb-3 text-[0.6875rem] font-semibold text-muted">{form.requiredNote}</p>
+              <p className="m-0 mb-3 text-[0.6875rem] font-semibold text-muted">* indicates a required question.</p>
               <FieldCascade fields={form.fields} register={register} errors={errors} inView={inView} />
               <div className="flex items-start gap-2.25 rounded-md bg-[#f5f8fb] p-3.25 text-[#65738b]">
                 <LockKeyhole size={16} aria-hidden="true" className="mt-0.5 shrink-0" />

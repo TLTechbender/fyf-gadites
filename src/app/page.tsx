@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PublicLandingPage } from "@/features/landing/components/PublicLandingPage";
 import { SiteInactive } from "@/features/landing/components/SiteInactive";
 import { store } from "@/shared/lib/supabaseStore";
-import { AppProviders } from "@/shared/lib/queryClientProvider";
+
 
 
 export const revalidate = 3600;
@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
         },
       ],
     },
-    twitter: { card: seo.twitterCard },
+    twitter: { card: "summary_large_image" },
     icons: { icon: seo.favicon.url },
   };
 }
@@ -53,8 +53,8 @@ export default async function Home() {
   const content = await getLiveContent();
   if (!content) return <SiteInactive />;
   return (
-    <AppProviders>
+ 
       <PublicLandingPage content={content} />
-    </AppProviders>
+
   );
 }

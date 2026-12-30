@@ -71,7 +71,7 @@ export function SiteInactive() {
               or we&apos;re cooking up the next one. Please check back soon. Thank you for
               stopping by.
             </p>
-            <span className="inline-flex items-center gap-2 bg-[#eaf5fd] px-4.5 py-2.25 text-[0.75rem] font-extrabold tracking-wider text-navy uppercase">
+            <span className="inline-flex items-center gap-2 bg-admin-blue-soft px-4.5 py-2.25 text-[0.75rem] font-extrabold tracking-wider text-navy uppercase">
               Check back soon 
             </span>
           </div>

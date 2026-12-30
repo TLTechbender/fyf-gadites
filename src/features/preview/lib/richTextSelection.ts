@@ -1,5 +1,3 @@
-/** DOM helpers for plain-text-only contenteditable with character offsets. */
-
 export type Offsets = { start: number; end: number } | null;
 
 function isInside(root: HTMLElement, node: Node | null): boolean {

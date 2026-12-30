@@ -42,7 +42,7 @@ const featureIcons = {
 const featureCards = [
   "relative overflow-hidden rounded-xl bg-[#eaf5ff] p-[1.75rem_1.6875rem_1.9375rem] [transition:transform_0.25s] hover:transform-[translateY(-0.3125rem)] max-laptop:p-[1.5rem_1.25rem] max-tablet:p-[1.25rem_1rem] max-phone:min-h-41.25 max-phone:p-[1.4375rem_1.5rem]",
   "relative overflow-hidden rounded-xl bg-[#fff5c4] p-[1.75rem_1.6875rem_1.9375rem] transform-[rotate(-1.5deg)] [transition:transform_0.25s] hover:transform-[rotate(0deg)_translateY(-0.3125rem)] max-laptop:p-[1.5rem_1.25rem] max-tablet:p-[1.25rem_1rem] max-phone:min-h-41.25 max-phone:p-[1.4375rem_1.5rem] max-phone:transform-[rotate(-1deg)]",
-  "relative overflow-hidden rounded-xl bg-[#def3ee] p-[1.75rem_1.6875rem_1.9375rem] [transition:transform_0.25s] hover:transform-[translateY(-0.3125rem)] max-laptop:p-[1.5rem_1.25rem] max-tablet:p-[1.25rem_1rem] max-phone:min-h-41.25 max-phone:p-[1.4375rem_1.5rem]",
+  "relative overflow-hidden rounded-xl bg-admin-teal-soft p-[1.75rem_1.6875rem_1.9375rem] [transition:transform_0.25s] hover:transform-[translateY(-0.3125rem)] max-laptop:p-[1.5rem_1.25rem] max-tablet:p-[1.25rem_1rem] max-phone:min-h-41.25 max-phone:p-[1.4375rem_1.5rem]",
 ] as const;
 
 function StyledText({ value }: { value: RichText }) {
@@ -68,7 +68,6 @@ function StyledText({ value }: { value: RichText }) {
 /** Pure Server Component page; motion is added via thin client wrappers. */
 export function PublicLandingPage({ content }: { content: SiteContent }) {
   const { nav, hero, about, gallery, registration, closing, footer } = content;
-
   return (
     <>
       <a
@@ -95,7 +94,7 @@ export function PublicLandingPage({ content }: { content: SiteContent }) {
               {nav.brandCaption}
             </span>
           </a>
-          <div className="flex gap-9 text-[0.8125rem] font-semibold max-tablet:gap-5.5 max-phone:hidden">
+          <div className="flex gap-9 text-[0.8125rem] font-semibold max-tablet:hidden">
             {nav.links.map((link) => (
               <a key={link.href} href={link.href} className="hover:text-blue">
                 {link.label}
@@ -103,7 +102,7 @@ export function PublicLandingPage({ content }: { content: SiteContent }) {
             ))}
           </div>
           <a
-            className="inline-flex items-center justify-center gap-4 rounded-[0.4375rem] border-0 bg-navy px-4.5 py-3 text-[0.75rem] leading-normal font-extrabold tracking-[0.025rem] text-white [transition:transform_0.2s,box-shadow_0.2s,background_0.2s] hover:transform-[translateY(-0.1875rem)] hover:shadow-[0_0.4375rem_#101c491f] active:transform-[translateY(0.0625rem)] active:shadow-none max-phone:mr-4 max-phone:ml-auto max-phone:gap-2.5 max-phone:px-3 max-phone:py-2.5 max-phone:text-[0.625rem]"
+            className="inline-flex items-center justify-center gap-4 rounded-[0.4375rem] border-0 bg-navy px-4.5 py-3 text-[0.75rem] leading-normal font-extrabold tracking-[0.025rem] text-white [transition:transform_0.2s,box-shadow_0.2s,background_0.2s] hover:transform-[translateY(-0.1875rem)] hover:shadow-[0_0.4375rem_#101c491f] active:transform-[translateY(0.0625rem)] active:shadow-none max-tablet:hidden"
             href="#register"
           >
             {nav.ctaLabel} <ArrowUpRight size={17} aria-hidden="true" />
@@ -252,7 +251,7 @@ export function PublicLandingPage({ content }: { content: SiteContent }) {
            * Since we've given the user the ability to add or delete from these, it's possible to have nothing;;;
            */
 }
-        {gallery.posters.length > 1 ? (
+        {gallery.posters.length > 0 ? (
           <section
             className="bg-[#f3f5f7] py-18.75 max-tablet:py-15 max-phone:py-12.5"
             id="gallery"
@@ -296,7 +295,7 @@ export function PublicLandingPage({ content }: { content: SiteContent }) {
                     y={18}
                     className="flex items-center gap-3.75 max-tablet:gap-2.5 max-phone:gap-3.25"
                   >
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-[#eaf5fd] text-[0.6875rem] font-bold text-[#0869ad] max-tablet:shrink-0">
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-admin-blue-soft text-[0.6875rem] font-bold text-[#0869ad] max-tablet:shrink-0">
                       {step.number}
                     </span>
                     <p className="text-[0.6875rem] leading-[1.8] text-[#62687b] max-tablet:text-[0.625rem] max-phone:text-[0.625rem]">

@@ -1,9 +1,6 @@
 import { AppError, appResponse, catchAsync } from "@/shared/lib/apiUtilsServer";
 import { store } from "@/shared/lib/supabaseStore";
 import { buildRegistrationSchema, formErrors } from "@/features/landing/lib/registrationFormSchema";
-import { isCoreColumn } from "@/shared/content/siteContentSchema";
-
-export const runtime = "nodejs";
 
 const hits = new Map<string, number[]>();
 
@@ -48,20 +45,17 @@ export const POST = catchAsync(async (request) => {
     return appResponse({ ok: true });
   }
 
-  const core: Record<string, unknown> = {};
-  const answers: Record<string, unknown> = {};
+  const answers: Record<string, string | boolean> = {};
   for (const [key, value] of Object.entries(data)) {
     if (key === "consent" || key === "botField") continue;
-    if (isCoreColumn(key)) core[key] = value;
-    else answers[key] = value;
+    answers[key] = value;
   }
 
   try {
     await store.addRegistration(edition.id, {
-      ...core,
       consent: data.consent === true,
       answers,
-    } as Parameters<typeof store.addRegistration>[1]);
+    });
   } catch {
     throw new AppError(
       500,

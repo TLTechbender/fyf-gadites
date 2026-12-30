@@ -28,18 +28,8 @@ create table if not exists public.registrations (
   id              uuid primary key default gen_random_uuid(),
   event_id        uuid not null references public.events(id) on delete restrict,
 
-  full_name       text not null check (char_length(full_name) between 1 and 150),
-  nickname        text not null check (char_length(nickname) between 1 and 80),
-  gender          text not null check (char_length(gender) between 1 and 40),
-  whatsapp        text not null check (char_length(whatsapp) between 1 and 30),
-  department      text not null check (char_length(department) between 1 and 200),
-  faculty         text not null check (char_length(faculty) between 1 and 200),
-  current_level   text not null check (char_length(current_level) between 1 and 40),
-  hostel_address  text not null check (char_length(hostel_address) between 1 and 500),
-  expectations    text not null check (char_length(expectations) between 1 and 2000),
-  referral_source text not null check (char_length(referral_source) between 1 and 40),
-  told_friend     text not null check (char_length(told_friend) between 1 and 10),
   consent         boolean not null default false check (consent is true),
+  answers         jsonb not null default '{}'::jsonb,
 
   submitted_at    timestamptz not null default now(),
   reviewed_at     timestamptz,
@@ -48,8 +38,6 @@ create table if not exists public.registrations (
 
 create index if not exists registrations_event_submitted_idx
   on public.registrations (event_id, submitted_at desc);
-create index if not exists registrations_whatsapp_idx
-  on public.registrations (whatsapp);
 
 -- ====================================================== admin users
 create table if not exists public.admin_users (

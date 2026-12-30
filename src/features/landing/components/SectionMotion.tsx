@@ -225,11 +225,11 @@ export function TickerMotion({ items }: { items: SiteContent["ticker"] }) {
   return (
     <div
       ref={ref}
-      className="flex min-h-13.75 items-center justify-center gap-9.5 overflow-hidden bg-navy text-[1.25rem] whitespace-nowrap text-yellow max-laptop:gap-6.25 max-tablet:min-h-12 max-tablet:justify-start max-tablet:px-6 max-phone:gap-6 max-phone:overflow-x-auto max-phone:px-4 max-phone:scrollbar-thin"
+      className="flex min-h-13.75 items-center overflow-x-auto scrollbar-thin bg-navy text-[1.25rem] whitespace-nowrap text-yellow max-tablet:min-h-12 max-tablet:px-6 max-phone:px-4"
       aria-hidden="true"
     >
       <motion.div
-        className="flex items-center justify-center gap-6.25 whitespace-nowrap max-phone:justify-start"
+        className="mx-auto flex w-max items-center justify-center gap-6.25 whitespace-nowrap"
         ref={setInEl}
         style={reduced ? undefined : { x }}
       >

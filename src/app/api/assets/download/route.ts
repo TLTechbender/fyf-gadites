@@ -1,10 +1,6 @@
 import { AppError, catchAsync } from "@/shared/lib/apiUtilsServer";
 import { supabaseUrl } from "@/shared/lib/supabaseClients";
 
-/**
- * Streams an allowlisted image as an attachment so Download works for both
- * bundled assets and cross-origin Supabase Storage URLs.
- */
 function isAllowed(raw: string): URL | null {
   if (!raw) return null;
   let url: URL;

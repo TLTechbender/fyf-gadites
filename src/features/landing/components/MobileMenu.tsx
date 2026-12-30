@@ -32,7 +32,7 @@ export function MobileMenu({ nav }: { nav: SiteContent["nav"] }) {
       <button
         ref={buttonRef}
         type="button"
-        className="hidden border-0 bg-transparent p-0 text-navy max-tablet:relative max-tablet:z-52 max-tablet:grid max-tablet:h-10.5 max-tablet:w-10.5 max-tablet:place-items-center max-tablet:rounded-[0.625rem] max-tablet:border max-tablet:border-[rgba(16,28,73,0.1)] max-tablet:bg-transparent max-tablet:p-0 max-tablet:hover:border-[rgba(8,127,198,0.25)] max-tablet:hover:bg-[#eaf5fd] max-tablet:aria-expanded:border-[rgba(8,127,198,0.25)] max-tablet:aria-expanded:bg-[#eaf5fd]"
+        className="hidden border-0 bg-transparent p-0 text-navy max-tablet:relative max-tablet:z-52 max-tablet:grid max-tablet:h-10.5 max-tablet:w-10.5 max-tablet:place-items-center max-tablet:rounded-[0.625rem] max-tablet:border max-tablet:border-[rgba(16,28,73,0.1)] max-tablet:bg-transparent max-tablet:p-0 max-tablet:hover:border-[rgba(8,127,198,0.25)] max-tablet:hover:bg-admin-blue-soft max-tablet:aria-expanded:border-[rgba(8,127,198,0.25)] max-tablet:aria-expanded:bg-admin-blue-soft"
         aria-expanded={open}
         aria-controls="mobile-nav"
         aria-label={open ? "Close menu" : nav.menuLabel}
@@ -92,7 +92,7 @@ export function MobileMenu({ nav }: { nav: SiteContent["nav"] }) {
                 <motion.a
                   key={link.href}
                   href={link.href}
-                  className="flex items-center border-b border-[rgba(16,28,73,0.07)] px-2 py-3.25 text-[1rem] font-bold text-navy no-underline hover:rounded-lg hover:bg-[#eaf5fd] hover:text-blue focus-visible:rounded-lg focus-visible:bg-[#eaf5fd] focus-visible:text-blue"
+                  className="flex items-center border-b border-[rgba(16,28,73,0.07)] px-2 py-3.25 text-[1rem] font-bold text-navy no-underline hover:rounded-lg hover:bg-admin-blue-soft hover:text-blue focus-visible:rounded-lg focus-visible:bg-admin-blue-soft focus-visible:text-blue"
                   onClick={() => setOpen(false)}
                   initial={reduced ? false : { opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -102,7 +102,7 @@ export function MobileMenu({ nav }: { nav: SiteContent["nav"] }) {
                 </motion.a>
               ))}
               <motion.a
-                className="mt-3.5 flex cursor-pointer items-center justify-center gap-4 rounded-[0.4375rem] border-0 border-b border-b-[rgba(16,28,73,0.07)] bg-navy px-4.5 py-3 text-[0.75rem] leading-normal font-bold tracking-[0.025rem] text-white no-underline [transition:transform_0.2s,box-shadow_0.2s,background_0.2s] hover:rounded-lg hover:bg-[#eaf5fd] hover:text-blue hover:shadow-[0_0.4375rem_#101c491f] hover:transform-[translateY(-0.1875rem)] focus-visible:rounded-lg focus-visible:bg-[#eaf5fd] focus-visible:text-blue active:shadow-none active:transform-[translateY(0.0625rem)] max-phone:gap-2.5 max-phone:px-3 max-phone:py-2.5 max-phone:text-[0.625rem]"
+                className="mt-3.5 flex cursor-pointer items-center justify-center gap-4 rounded-[0.4375rem] border-0 border-b border-b-[rgba(16,28,73,0.07)] bg-navy px-4.5 py-3 text-[0.75rem] leading-normal font-bold tracking-[0.025rem] text-white no-underline [transition:transform_0.2s,box-shadow_0.2s,background_0.2s] hover:rounded-lg hover:bg-admin-blue-soft hover:text-blue hover:shadow-[0_0.4375rem_#101c491f] hover:transform-[translateY(-0.1875rem)] focus-visible:rounded-lg focus-visible:bg-admin-blue-soft focus-visible:text-blue active:shadow-none active:transform-[translateY(0.0625rem)] max-phone:gap-2.5 max-phone:px-3 max-phone:py-2.5 max-phone:text-[0.625rem]"
                 href="#register"
                 onClick={() => setOpen(false)}
                 initial={reduced ? false : { opacity: 0, y: -8 }}

@@ -11,8 +11,28 @@
   --breakpoint-*: initial;
   --breakpoint-wide: 90.625rem;
   --breakpoint-laptop: 68.8125rem;
+  --breakpoint-admin: 56.25rem;
   --breakpoint-tablet: 50.0625rem;
   --breakpoint-phone: 37.5625rem;
+
+  --color-admin-bg: #f7f8fa;
+  --color-admin-surface: #ffffff;
+  --color-admin-border: #e6e8eb;
+  --color-admin-border-strong: #d5d9df;
+  --color-admin-ink: #14161a;
+  --color-admin-blue: #1598e8;
+  --color-admin-blue-soft: #eaf5fd;
+  --color-admin-teal: #00867d;
+  --color-admin-teal-soft: #def3ee;
+  --color-admin-danger: #b42332;
+  --color-admin-danger-soft: #fff0f0;
+  --color-admin-subtle: #f2f4f7;
+  --color-admin-paper: #fbfcfd;
+  --color-admin-line: #f0f2f5;
+  --color-admin-hover: #f8fafc;
+
+  --font-admin-body: "DM Sans", sans-serif;
+  --font-admin-heading: "Barlow Condensed", sans-serif;
 }
 
 @theme inline {

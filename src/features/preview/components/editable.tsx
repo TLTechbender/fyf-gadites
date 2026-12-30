@@ -2,7 +2,6 @@
 
 import NextImage from "next/image";
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -12,7 +11,9 @@ import {
 import { Check, Palette, Trash2, X } from "lucide-react";
 import { applyRange, toSegments, type RichText } from "@/shared/content/siteContentSchema";
 import type { ImageRef } from "@/shared/content/siteContentSchema";
-import { useUpload } from "@/features/preview/lib/queries/usePreviewUpload";
+import { useUploadImage } from "@/features/admin/hooks/useAdminActions";
+import { describeActionError, isRetryableError } from "@/shared/lib/actionErrors";
+import { MAX_IMAGE_LABEL } from "@/shared/lib/uploadLimits";
 import { cx } from "@/shared/lib/pathUtils";
 import { useEdit } from "@/features/preview/lib/editContext";
 import {
@@ -40,11 +41,11 @@ const decorateClass =
 const inlineEditorBase =
   "max-w-full min-w-[4ch] rounded-sm border-[0.09375rem] border-solid bg-white px-1 py-0 field-sizing-content [font:inherit] text-inherit tracking-[inherit] leading-[inherit] outline-none";
 const inlineEditorClass = (error: boolean) =>
-  `${inlineEditorBase} ${error ? "border-[#b42332] shadow-[0_0_0_0.1875rem_rgba(180,35,50,0.14)]" : "border-[#1598e8]"}`;
+  `${inlineEditorBase} ${error ? "border-admin-danger shadow-[0_0_0_0.1875rem_rgba(180,35,50,0.14)]" : "border-admin-blue"}`;
 const editingClass = (error: boolean) =>
-  `cursor-text whitespace-pre-line rounded-sm [outline:0.125rem_solid_#1598e8] outline-offset-4 ${error ? " border-[#b42332] shadow-[0_0_0_0.1875rem_rgba(180,35,50,0.14)]" : ""}`;
+  `cursor-text whitespace-pre-line rounded-sm [outline:0.125rem_solid_#1598e8] outline-offset-4 ${error ? " border-admin-danger shadow-[0_0_0_0.1875rem_rgba(180,35,50,0.14)]" : ""}`;
 const inlineErrorClass =
-  "mt-1 block font-body text-[0.6875rem] font-bold text-[#b42332]";
+  "mt-1 block font-body text-[0.6875rem] font-bold text-admin-danger";
 const toolbarClass =
   "fixed z-999 flex items-center gap-1.5 rounded-[0.625rem] bg-navy p-[0.4375rem_0.5625rem] font-body shadow-[0_0.75rem_2rem_rgba(16,28,73,0.35)]";
 const swatchClass =
@@ -59,35 +60,31 @@ const rtBtnClass =
   `${rtBtnBase} bg-[rgba(255,255,255,0.14)] text-white hover:bg-[rgba(255,255,255,0.26)]`;
 const rtBtnPrimaryClass =
   `${rtBtnBase} bg-yellow text-navy hover:bg-[rgba(255,255,255,0.26)]`;
-const rtDoneClass =
-  "fixed right-4.5 bottom-4.5 z-998 cursor-pointer rounded-full border-0 bg-teal px-4.5 py-2.25 font-body text-[0.75rem] font-extrabold text-white shadow-[0_0.5rem_1.5rem_rgba(16,28,73,0.3)]";
 const imageHoverOutline =
   "group-hover:[outline:0.1875rem_solid_rgba(21,152,232,0.85)] group-hover:[outline-offset:-0.1875rem]";
 const imgEditTriggerClass =
   "absolute top-1/2 left-1/2 z-5 cursor-pointer rounded-full border-2 border-[rgba(255,255,255,0.85)] bg-navy px-4.5 py-2.5 font-body text-[0.75rem] font-extrabold tracking-[0.02em] text-white opacity-0 shadow-[0_0.625rem_1.75rem_rgba(16,28,73,0.4)] transform-[translate(-50%,-44%)] [transition:opacity_0.15s_ease,transform_0.15s_ease] group-hover:opacity-100 group-hover:transform-[translate(-50%,-50%)] focus-visible:opacity-100 focus-visible:transform-[translate(-50%,-50%)]";
 const imgEditCardClass =
-  "absolute top-3 left-1/2 z-10 grid w-[min(20rem,92vw)] gap-2.5 rounded-[0.875rem] border border-[#e6e8eb] bg-white p-4 text-left font-body text-[#14161a] shadow-[0_1.125rem_3.125rem_rgba(16,28,73,0.28)] transform-[translateX(-50%)]";
+  "absolute top-3 left-1/2 z-10 grid w-[min(20rem,92vw)] gap-2.5 rounded-[0.875rem] border border-admin-border bg-white p-4 text-left font-body text-admin-ink shadow-[0_1.125rem_3.125rem_rgba(16,28,73,0.28)] transform-[translateX(-50%)]";
 const imgEditPreviewClass =
-  "grid place-items-center rounded-lg bg-[#f7f8fa] p-2";
+  "grid place-items-center rounded-lg bg-admin-bg p-2";
 const imgEditPreviewImgClass =
   `max-h-22.5 max-w-full object-contain ${imageHoverOutline}`;
 const imgEditDropClass =
-  "grid cursor-pointer place-items-center rounded-[0.5625rem] border-[0.09375rem] border-dashed border-[#1598e8] bg-[#eaf5fd] p-[0.875rem_0.625rem] text-center text-[0.75rem] font-bold text-navy";
+  "grid cursor-pointer place-items-center rounded-[0.5625rem] border-[0.09375rem] border-dashed border-admin-blue bg-admin-blue-soft p-[0.875rem_0.625rem] text-center text-[0.75rem] font-bold text-navy";
 const imgEditAltClass =
   "grid gap-1.25 text-[0.75rem] font-semibold";
 const imgEditAltInputClass =
   "rounded-lg border border-[#dde3ec] px-2.5 py-2 font-body text-[0.75rem] font-normal";
-const imgEditErrorClass = "text-[0.75rem] text-[#b42332]";
 const imgEditActionsClass = "flex justify-end";
 const closeBtnClass =
-  "inline-flex cursor-pointer items-center justify-center gap-1.75 rounded-[0.5625rem] border border-[#e6e8eb] bg-white px-2.5 py-1.5 font-[inherit] text-[0.75rem] font-bold text-[#14161a]";
+  "inline-flex cursor-pointer items-center justify-center gap-1.75 rounded-[0.5625rem] border border-admin-border bg-white px-2.5 py-1.5 font-[inherit] text-[0.75rem] font-bold text-admin-ink";
 
 /** Fields allowed to stay empty (poster captions/alt, optional hints, etc.). */
 export const ALLOW_EMPTY = new Set([
   "alt",
   "hints",
   "placeholder",
-  "caption",
   "note",
 ]);
 
@@ -96,6 +93,43 @@ function isAllowEmpty(fieldKey: string): boolean {
     if (fieldKey.includes(part)) return true;
   }
   return false;
+}
+
+/** Word boundaries around a character offset, used when double-clicking to edit. */
+function wordBoundsAt(text: string, offset: number): { start: number; end: number } {
+  const at = Math.max(0, Math.min(text.length, offset));
+  let start = at;
+  let end = at;
+  while (start > 0 && !/\s/.test(text[start - 1])) start--;
+  while (end < text.length && !/\s/.test(text[end])) end++;
+  return { start, end };
+}
+
+/** Character offset inside root under the pointer, before React swaps the node. */
+function offsetFromPoint(
+  root: HTMLElement,
+  x: number,
+  y: number,
+): number | null {
+  const doc = root.ownerDocument as Document & {
+    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+    caretRangeFromPoint?: (x: number, y: number) => Range | null;
+  };
+  const measure = (container: Node, offset: number) => {
+    const pre = doc.createRange();
+    pre.selectNodeContents(root);
+    pre.setEnd(container, offset);
+    return pre.toString().length;
+  };
+  const caret = doc.caretPositionFromPoint?.(x, y);
+  if (caret && (caret.offsetNode === root || root.contains(caret.offsetNode))) {
+    return measure(caret.offsetNode, caret.offset);
+  }
+  const range = doc.caretRangeFromPoint?.(x, y);
+  if (range && (range.startContainer === root || root.contains(range.startContainer))) {
+    return measure(range.startContainer, range.startOffset);
+  }
+  return null;
 }
 
 /** Renders RichText segments as plain spans on the public site. */
@@ -121,6 +155,9 @@ type EditableTextProps = {
   as?: ElementType;
   className?: string;
   multiline?: boolean;
+  textColorOnEdit?: string;
+  /** Override how the committed string is emitted (e.g. RichText wrapper). */
+  onCommit?: (value: string) => void;
 };
 
 export function EditableText({
@@ -129,13 +166,16 @@ export function EditableText({
   as: Tag = "span",
   className,
   multiline = false,
+  textColorOnEdit,
+  onCommit,
 }: EditableTextProps) {
-  const { editMode, change } = useEdit();
+  const { editMode, updateField } = useEdit();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const [error, setError] = useState(false);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const cancelled = useRef(false);
+  const initialSelection = useRef<{ start: number; end: number } | null>(null);
 
   useEffect(() => {
     if (!editing) setDraft(value);
@@ -144,11 +184,17 @@ export function EditableText({
   useEffect(() => {
     if (editing && inputRef.current) {
       inputRef.current.focus();
-      inputRef.current.select();
+      if (initialSelection.current) {
+        const { start, end } = initialSelection.current;
+        initialSelection.current = null;
+        inputRef.current.setSelectionRange(start, end);
+      } else {
+        inputRef.current.select();
+      }
     }
   }, [editing]);
 
-  const commit = useCallback(() => {
+  const commit = () => {
     if (!draft.trim() && !isAllowEmpty(fieldKey)) {
       setError(true);
       inputRef.current?.focus();
@@ -161,19 +207,25 @@ export function EditableText({
       setDraft(value);
       return;
     }
-    if (draft !== value) change(fieldKey, draft);
-  }, [change, draft, fieldKey, value]);
+    if (draft !== value) {
+      if (onCommit) onCommit(draft);
+      else updateField(fieldKey, draft);
+    }
+  };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     if (e.key === "Escape") {
+      e.stopPropagation();
       cancelled.current = true;
       e.currentTarget.blur();
     } else if (e.key === "Enter") {
       if (!multiline) {
         e.preventDefault();
+        e.stopPropagation();
         commit();
       } else if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
+        e.stopPropagation();
         commit();
       }
     }
@@ -182,14 +234,22 @@ export function EditableText({
   if (!editMode) return <Tag className={className}>{value}</Tag>;
 
   if (!editing) {
+
+
     return (
       <Tag
         className={cx(className, editableClass)}
         data-field={fieldKey}
         title="Double-click to edit"
+        onClick={(e: React.MouseEvent) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
         onDoubleClick={(e: React.MouseEvent) => {
           e.preventDefault();
           e.stopPropagation();
+          const offset = offsetFromPoint(e.currentTarget as HTMLElement, e.clientX, e.clientY);
+          initialSelection.current = offset === null ? null : wordBoundsAt(value, offset);
           setEditing(true);
         }}
       >
@@ -201,12 +261,14 @@ export function EditableText({
   const common = {
     className: inlineEditorClass(error),
     value: draft,
+    style: textColorOnEdit ? { color: textColorOnEdit } : undefined,
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setDraft(e.target.value);
       if (error) setError(false);
     },
     onBlur: commit,
     onKeyDown,
+    onClick: (e: React.MouseEvent<HTMLInputElement | HTMLTextAreaElement>) => e.stopPropagation(),
     "data-field-input": fieldKey,
   };
 
@@ -252,34 +314,114 @@ export function EditableRichText({
   className,
   multiline = true,
 }: EditableRichTextProps) {
-  const { editMode, change } = useEdit();
+  const { editMode, updateField } = useEdit();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<RichText>(value);
   const [selection, setSelection] = useState<Offsets>(null);
   const [toolbar, setToolbar] = useState<{ left: number; top: number } | null>(null);
   const [error, setError] = useState(false);
   const rootRef = useRef<HTMLElement | null>(null);
+  const toolbarRef = useRef<HTMLDivElement | null>(null);
   const cancelled = useRef(false);
+  const initialSelection = useRef<{ start: number; end: number } | null>(null);
 
   useEffect(() => {
     if (!editing) setDraft(value);
   }, [value, editing]);
 
-  const refreshSelection = useCallback(() => {
+  const positionToolbar = (rect: DOMRect) => {
+    const margin = 12;
+    const width = toolbarRef.current?.offsetWidth ?? 300;
+    const height = toolbarRef.current?.offsetHeight ?? 40;
+    const left = Math.max(
+      margin,
+      Math.min(window.innerWidth - width - margin, rect.left + rect.width / 2 - width / 2),
+    );
+    const above = rect.top - height - 10;
+    const top =
+      above >= margin
+        ? above
+        : Math.min(window.innerHeight - height - margin, rect.bottom + 10);
+    setToolbar({ left, top });
+  };
+
+  const refreshSelection = () => {
     const root = rootRef.current;
     if (!root) return;
     const offsets = getSelectionOffsets(root);
     const rect = getSelectionRect(root);
     setSelection(offsets);
-    if (offsets && rect) {
-      setToolbar({
-        left: Math.max(12, Math.min(window.innerWidth - 300, rect.left + rect.width / 2 - 140)),
-        top: Math.max(12, rect.top - 54),
-      });
-    } else {
-      setToolbar(null);
+    if (offsets && rect) positionToolbar(rect);
+    else setToolbar(null);
+  };
+
+  const positionToolbarRef = useRef(positionToolbar);
+  positionToolbarRef.current = positionToolbar;
+  const refreshSelectionRef = useRef(refreshSelection);
+  refreshSelectionRef.current = refreshSelection;
+
+  // Entering rich-text editing focuses the field and selects the word that was
+  // double-clicked, so the colour bar appears immediately.
+  useEffect(() => {
+    if (!editing) return;
+    rootRef.current?.focus();
+    requestAnimationFrame(() => {
+      const root = rootRef.current;
+      if (!root) return;
+      if (initialSelection.current) {
+        const { start, end } = initialSelection.current;
+        initialSelection.current = null;
+        setSelectionOffsets(root, start, end);
+      } else {
+        const range = document.createRange();
+        range.selectNodeContents(root);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+      refreshSelectionRef.current();
+    });
+  }, [editing]);
+
+  const toolbarOpen = toolbar !== null;
+  useEffect(() => {
+    if (!toolbarOpen || !selection) return;
+    const update = () => {
+      const rect = rootRef.current ? getSelectionRect(rootRef.current) : null;
+      if (rect) positionToolbarRef.current(rect);
+      else setToolbar(null);
+    };
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, [toolbarOpen, selection]);
+
+  /** What styling currently covers the selected characters? */
+  const selectionStyle = () => {
+    if (!selection) return { color: null as string | null, decorate: false };
+    let color: string | null = null;
+    let decorate = false;
+    let cursor = 0;
+    let fullColor = true;
+    let fullDecorate = true;
+    for (const seg of toSegments(draft)) {
+      const segEnd = cursor + seg.text.length;
+      if (segEnd > selection.start && cursor < selection.end) {
+        if (seg.color) {
+          color = seg.color;
+          if (!fullColor) color = null;
+        } else fullColor = false;
+        if (seg.decorate) decorate = true;
+        else fullDecorate = false;
+      }
+      cursor = segEnd;
     }
-  }, []);
+    return { color: fullColor ? color : null, decorate: fullDecorate && decorate };
+  };
 
   const applyStyle = (style: { color?: string | null; decorate?: boolean | null }) => {
     const root = rootRef.current;
@@ -294,7 +436,7 @@ export function EditableRichText({
     });
   };
 
-  const commit = useCallback(() => {
+  const commit = () => {
     const root = rootRef.current;
     const text = (root?.textContent ?? draft.text).trim();
     if (!text) {
@@ -312,8 +454,8 @@ export function EditableRichText({
       return;
     }
     const next = { ...draft, text: root?.textContent ?? draft.text };
-    if (JSON.stringify(next) !== JSON.stringify(value)) change(fieldKey, next);
-  }, [change, draft, fieldKey, value]);
+    if (JSON.stringify(next) !== JSON.stringify(value)) updateField(fieldKey, next);
+  };
 
   if (!editMode) {
     return (
@@ -337,9 +479,15 @@ export function EditableRichText({
         className={cx(className, editableClass)}
         data-field={fieldKey}
         title="Double-click to edit and style"
+        onClick={(e: React.MouseEvent) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
         onDoubleClick={(e: React.MouseEvent) => {
           e.preventDefault();
           e.stopPropagation();
+          const offset = offsetFromPoint(e.currentTarget as HTMLElement, e.clientX, e.clientY);
+          initialSelection.current = offset === null ? null : wordBoundsAt(value.text, offset);
           setEditing(true);
         }}
       >
@@ -356,6 +504,8 @@ export function EditableRichText({
     );
   }
 
+  const active = selectionStyle();
+
   return (
     <>
       <Tag
@@ -366,6 +516,7 @@ export function EditableRichText({
         spellCheck={false}
         data-field-input={fieldKey}
         onFocus={() => setEditing(true)}
+        onClick={(e: React.MouseEvent) => e.stopPropagation()}
         onMouseUp={refreshSelection}
         onKeyUp={refreshSelection}
         onBlur={(e: React.FocusEvent) => {
@@ -377,17 +528,30 @@ export function EditableRichText({
           e.preventDefault();
           const text = e.clipboardData.getData("text/plain");
           const root = rootRef.current;
-          if (root) insertPlainText(root, multiline ? text : text.replace(/\s*\n\s*/g, " "));
+          if (root) {
+            insertPlainText(root, multiline ? text : text.replace(/\s*\n\s*/g, " "));
+            refreshSelection();
+          }
           setError(false);
         }}
         onKeyDown={(e: KeyboardEvent) => {
           if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
             cancelled.current = true;
             rootRef.current?.blur();
           } else if (e.key === "Enter") {
             e.preventDefault();
-            const root = rootRef.current;
-            if (root) insertPlainText(root, multiline ? "\n" : " ");
+            e.stopPropagation();
+            if (multiline) {
+              const root = rootRef.current;
+              if (root) {
+                insertPlainText(root, "\n");
+                refreshSelection();
+              }
+            } else {
+              commit();
+            }
           }
         }}
       >
@@ -405,14 +569,20 @@ export function EditableRichText({
 
       {toolbar && (
         <div
+          ref={toolbarRef}
           data-rt-toolbar
           className={toolbarClass}
           style={{ left: toolbar.left, top: toolbar.top }}
           onMouseDown={(e) => e.preventDefault()}
         >
           {mode === "decorate" ? (
-            <button type="button" className={rtBtnPrimaryClass} onClick={() => applyStyle({ color: "#087fc6", decorate: true })}>
-              <Palette size={14} /> Decorate
+            <button
+              type="button"
+              className={rtBtnPrimaryClass}
+              aria-pressed={active.decorate}
+              onClick={() => applyStyle(active.decorate ? { decorate: null } : { color: "#087fc6", decorate: true })}
+            >
+              <Palette size={14} /> {active.decorate ? "Remove highlight" : "Highlight"}
             </button>
           ) : (
             <>
@@ -421,8 +591,14 @@ export function EditableRichText({
                   key={color}
                   type="button"
                   className={swatchClass}
-                  style={{ background: color }}
+                  style={{
+                    background: color,
+                    outline: active.color === color ? "2px solid #fff" : undefined,
+                    outlineOffset: "1px",
+                  }}
                   title={`Colour ${color}`}
+                  aria-label={`Apply colour ${color}`}
+                  aria-pressed={active.color === color}
                   onClick={() => applyStyle({ color })}
                 />
               ))}
@@ -430,12 +606,19 @@ export function EditableRichText({
                 <input
                   type="color"
                   className={colorInputFieldClass}
+                  aria-label="Custom colour"
                   onChange={(e) => applyStyle({ color: e.target.value })}
                   defaultValue="#087fc6"
                 />
                 <Palette size={13} />
               </label>
-              <button type="button" className={rtBtnClass} title="Highlight" onClick={() => applyStyle({ decorate: true })}>
+              <button
+                type="button"
+                className={rtBtnClass}
+                title={active.decorate ? "Remove highlight" : "Highlight"}
+                aria-pressed={active.decorate}
+                onClick={() => applyStyle(active.decorate ? { decorate: null } : { decorate: true })}
+              >
                 Highlight
               </button>
             </>
@@ -443,33 +626,17 @@ export function EditableRichText({
           <button type="button" className={rtBtnClass} title="Clear styling" onClick={() => applyStyle({ color: null, decorate: null })}>
             <X size={14} />
           </button>
-          <button type="button" className={rtBtnClass} title="Done editing" onClick={commit}>
+          <button type="button" className={rtBtnClass} title="Done editing" aria-label="Done editing" onClick={commit}>
             <Check size={14} />
           </button>
         </div>
-      )}
-      {toolbar && selection && (
-        <button type="button" className={rtDoneClass} onClick={commit}>
-          Done
-        </button>
       )}
     </>
   );
 }
 
-async function readImageSize(file: File): Promise<{ width: number; height: number }> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    return { width: img.naturalWidth, height: img.naturalHeight };
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
 import { HERO_IMAGE_SIZES, POSTER_IMAGE_SIZES } from "@/shared/lib/imageSizes";
+import { UploadError } from "@/features/admin/components/UploadError";
 
 /** Image that reveals a centred upload card when clicked in the admin preview. */
 export function EditableImage({ fieldKey, image, className, priority = false }: {
@@ -478,22 +645,32 @@ export function EditableImage({ fieldKey, image, className, priority = false }: 
   className?: string;
   priority?: boolean;
 }) {
-  const { editMode, change } = useEdit();
+  const { editMode, updateField } = useEdit();
   const [open, setOpen] = useState(false);
 
-  const upload = useUpload();
+  const upload = useUploadImage();
   const [error, setError] = useState<string | null>(null);
+  const [failedFile, setFailedFile] = useState<File | null>(null);
 
-  const onFile = async (file: File) => {
+  const onFile = (file: File) => {
     setError(null);
-    try {
-      const { width, height } = await readImageSize(file);
-      const data = await upload.mutateAsync(file);
-      change(fieldKey, { ...image, url: data.url, path: data.path, width, height });
-      setOpen(false);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Upload failed");
-    }
+    setFailedFile(null);
+    const original = image;
+    upload
+      .mutateAsync({
+        file,
+        onOptimistic: (preview) =>
+          updateField(fieldKey, { ...original, url: preview.url, path: "", width: preview.width, height: preview.height }),
+        onRollback: () => updateField(fieldKey, original),
+      })
+      .then((data) => {
+        updateField(fieldKey, { ...original, url: data.url, path: data.path, width: data.width, height: data.height });
+        setOpen(false);
+      })
+      .catch((e) => {
+        setFailedFile(file);
+        setError(describeActionError(e, "Upload image"));
+      });
   };
 
   const img = (
@@ -541,13 +718,23 @@ export function EditableImage({ fieldKey, image, className, priority = false }: 
                 e.target.value = "";
               }}
             />
-            {upload.isPending ? "Uploading…" : "Choose a file or drop it here"}
+            {upload.isPending ? "Uploading…" : `Choose a file or drop it here · max ${MAX_IMAGE_LABEL}`}
           </label>
           <label className={imgEditAltClass}>
             Alt text
-            <input className={imgEditAltInputClass} value={image.alt} onChange={(e) => change(fieldKey, { ...image, alt: e.target.value })} />
+            <input className={imgEditAltInputClass} value={image.alt} onChange={(e) => updateField(fieldKey, { ...image, alt: e.target.value })} />
           </label>
-          {error && <span className={imgEditErrorClass}>{error}</span>}
+          {error && (
+            <UploadError
+              message={error}
+              canRetry={isRetryableError(upload.error)}
+              onRetry={() => failedFile && onFile(failedFile)}
+              onDismiss={() => {
+                setError(null);
+                setFailedFile(null);
+              }}
+            />
+          )}
           <span className={imgEditActionsClass}>
             <button type="button" className={closeBtnClass} onClick={() => setOpen(false)}>Close</button>
           </span>

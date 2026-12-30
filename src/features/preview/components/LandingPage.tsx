@@ -7,11 +7,6 @@ import { About, Gallery } from "./about";
 import { Registration } from "./registration";
 import { Closing, Footer } from "./closing";
 
-/**
- * The complete public page. Rendered on `/` for visitors and inside the
- * admin's preview iframe, where `EditContext` turns text and images
- * into editable fields.
- */
 export function LandingPage({ content }: { content: SiteContent }) {
   return (
     <>

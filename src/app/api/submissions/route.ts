@@ -1,6 +1,6 @@
-import { AppError, appResponse, catchAsync } from "@/lib/api/server";
-import { getAdminUser } from "@/lib/auth";
-import { getStore } from "@/lib/store";
+import { AppError, appResponse, catchAsync } from "@/shared/lib/apiUtilsServer";
+import { getAdminUser } from "@/features/admin/lib/adminSession";
+import { store } from "@/shared/lib/supabaseStore";
 
 export const GET = catchAsync(async (request) => {
   const user = await getAdminUser();
@@ -8,7 +8,7 @@ export const GET = catchAsync(async (request) => {
 
   const eventId = new URL(request.url).searchParams.get("eventId") ?? undefined;
   try {
-    const registrations = await getStore().listRegistrations(eventId);
+    const registrations = await store.listRegistrations(eventId);
     return appResponse({ registrations });
   } catch (error) {
     throw new AppError(

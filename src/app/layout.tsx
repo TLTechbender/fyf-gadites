@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, DM_Sans } from "next/font/google";
 import "./globals.css";
+import { AppProviders } from "@/shared/lib/appProviders";
 
 const barlow = Barlow_Condensed({
   subsets: ["latin"],
@@ -23,10 +24,20 @@ export const metadata: Metadata = {
     "Your campus journey starts here. Register for FYF with The FYF Trybe, University Of Ibadan.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" className={`${barlow.variable} ${dmSans.variable}`} data-scroll-behavior="smooth">
-      <body>{children}</body>
+    <html
+      lang="en"
+      className={`${barlow.variable} ${dmSans.variable}`}
+      data-scroll-behavior="smooth"
+    >
+      <body>
+        <AppProviders>{children}</AppProviders>
+      </body>
     </html>
   );
 }

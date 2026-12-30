@@ -22,7 +22,7 @@ interface FetchOptions extends RequestInit {
   timeout?: number;
 }
 
-export async function apiFetch<T>(
+async function apiFetch<T>(
   endpoint: string,
   options: FetchOptions = {},
 ): Promise<T> {

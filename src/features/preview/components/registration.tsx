@@ -1,29 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowUpRight, Check, LockKeyhole, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, LockKeyhole, ShieldCheck, Sparkles } from "lucide-react";
 import type { FormFieldDef, SiteContent } from "@/shared/content/siteContentSchema";
-import { useRegistration } from "@/features/preview/lib/queries/usePreviewRegistration";
 import { buildRegistrationSchema, type DynamicFormValues } from "@/features/landing/lib/registrationFormSchema";
-import { Confetti } from "@/features/landing/components/confetti";
 import { EditableRichText, EditableText } from "./editable";
-import { useEdit } from "@/features/preview/lib/editContext";
 
-const fieldError = "block text-[0.625rem] leading-[1.6] text-[#b42332]";
+const fieldError = "block text-[0.625rem] leading-[1.6] text-admin-danger";
 const labelBase =
   "text-[0.6875rem] font-bold max-tablet:text-[0.625rem] max-phone:text-[0.6875rem]";
 const inputBase =
-  "w-full min-w-0 rounded-md border border-[#dde3ec] bg-white px-3 py-3.25 text-[0.75rem] text-navy placeholder:text-[#8b92a1] [transition:border-color_0.2s,box-shadow_0.2s] focus:border-[#1598e8] focus:shadow-[0_0_0_0.1875rem_#1598e812] focus:outline-none [&[aria-invalid=true]]:border-[#b42332] max-phone:px-2.5 max-phone:py-3 max-phone:placeholder:text-[0.75rem]";
+  "w-full min-w-0 rounded-md border border-[#dde3ec] bg-white px-3 py-3.25 text-[0.75rem] text-navy placeholder:text-[#8b92a1] [transition:border-color_0.2s,box-shadow_0.2s] focus:border-admin-blue focus:shadow-[0_0_0_0.1875rem_#1598e812] focus:outline-none [&[aria-invalid=true]]:border-admin-danger max-phone:px-2.5 max-phone:py-3 max-phone:placeholder:text-[0.75rem]";
 const textInput = `${inputBase} max-phone:text-[1rem]`;
 const selectInput = `${inputBase} h-11 max-phone:h-11.75 max-phone:text-[0.75rem]`;
 const formCardBase =
   "rounded-2xl border border-[#e1e6ed] bg-white p-7.5 shadow-[0_0.875rem_2.5rem_#101c4908] max-laptop:p-6.25 max-tablet:p-5.5 max-phone:rounded-xl max-phone:px-5 max-phone:py-6";
 const submitBase =
   "inline-flex items-center justify-between gap-5 rounded-[0.4375rem] border-0 mt-0.5 w-full px-5 py-4 text-[0.6875rem] leading-normal font-extrabold tracking-[0.025rem] [transition:transform_0.2s,box-shadow_0.2s,background_0.2s]";
-const submitDisabledClass =
-  "border-[#d5dbe4] bg-[#e9edf2] text-muted opacity-100 cursor-not-allowed shadow-none transform-none";
 const submitEnabledClass =
   "bg-yellow text-navy hover:transform-[translateY(-0.1875rem)] hover:bg-[#ffe24e] hover:shadow-[0_0.4375rem_#101c491f] active:transform-[translateY(0.0625rem)] active:shadow-none";
 
@@ -44,11 +38,11 @@ function FormField({
     <div className="flex min-w-0 flex-col gap-2">
       {id ? (
         <label htmlFor={id} className={labelBase}>
-          {label} <span className="text-[#b42332]">*</span>
+          {label} <span className="text-admin-danger">*</span>
         </label>
       ) : (
         <div className="text-[0.8125rem] font-bold">
-          {label} <span className="text-[#b42332]">*</span>
+          {label} <span className="text-admin-danger">*</span>
         </div>
       )}
       {children}
@@ -74,7 +68,7 @@ function renderFieldRows(
   const flushHalf = (key: string) => {
     if (!halfRow.length) return;
     rows.push(
-      <div className="grid grid-cols-[1fr_1fr] gap-4 max-tablet:gap-2.5 max-phone:gap-3" key={key}>
+      <div className={`grid gap-4 max-tablet:gap-2.5 max-phone:gap-3 ${halfRow.length === 2 ? "grid-cols-[1fr_1fr] max-phone:grid-cols-1" : "grid-cols-1"}`} key={key}>
         {halfRow.map((f) => (
           <FieldWithError key={f.id} field={f} register={register} error={errors[f.id]?.message} />
         ))}
@@ -138,7 +132,7 @@ function FieldWithError({
     return (
       <fieldset className="m-0 border-0 p-0">
         <legend className={labelBase}>
-          {field.label} {field.required && <span className="text-[#b42332]">*</span>}
+          {field.label} {field.required && <span className="text-admin-danger">*</span>}
         </legend>
         <div className="mt-3 flex gap-8.75">
           {field.options.map((o) => (
@@ -181,15 +175,11 @@ function FieldWithError({
 export function Registration({ content }: { content: SiteContent }) {
   const { registration } = content;
   const { form } = registration;
-  const { editMode } = useEdit();
-  const [success, setSuccess] = useState(false);
-  const registerMutation = useRegistration();
-
-  const schema = useMemo(() => buildRegistrationSchema(form.fields), [form.fields]);
+  const schema = buildRegistrationSchema(form.fields);
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<DynamicFormValues>({
     resolver: zodResolver(schema),
     mode: "onBlur",
@@ -197,17 +187,8 @@ export function Registration({ content }: { content: SiteContent }) {
     defaultValues: { consent: false, botField: "" },
   });
 
-  const onSubmit = handleSubmit(async (values) => {
-    if (editMode) return;
-    try {
-      await registerMutation.mutateAsync(values);
-      setSuccess(true);
-    } catch {
-      // mutation error is shown below the submit button
-    }
-  });
-
-  const submitDisabled = editMode || isSubmitting;
+  // Preview-only: validate on interaction and button click, never submit.
+  const onSubmit = handleSubmit(() => {});
 
   return (
     <section
@@ -232,7 +213,7 @@ export function Registration({ content }: { content: SiteContent }) {
         <div className="mt-8 grid gap-6.25 max-phone:mt-6.25 max-phone:gap-4.25">
           {registration.steps.map((step, i) => (
             <div key={i} className="flex items-center gap-3.75 max-tablet:gap-2.5 max-phone:gap-3.25">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#eaf5fd] text-[0.6875rem] font-bold text-[#0869ad] max-tablet:shrink-0">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-admin-blue-soft text-[0.6875rem] font-bold text-[#0869ad] max-tablet:shrink-0">
                 <EditableText fieldKey={`registration.steps.${i}.number`} value={step.number} />
               </span>
               <p className="text-[0.6875rem] leading-[1.8] text-[#62687b] max-tablet:text-[0.625rem] max-phone:text-[0.625rem]">
@@ -271,7 +252,7 @@ export function Registration({ content }: { content: SiteContent }) {
       <div className={formCardBase}>
         <div className="mb-6.25 flex items-center gap-3 border-b border-[#edf0f3] pb-6.25 max-tablet:gap-2.5 max-phone:mb-5.75 max-phone:pb-5.5">
           <span
-            className="grid h-9.75 w-9.75 place-items-center rounded-[0.625rem] bg-[#eaf5fd] text-blue max-tablet:h-8.25 max-tablet:w-8.25 max-phone:h-9.25 max-phone:w-9.25"
+            className="grid h-9.75 w-9.75 place-items-center rounded-[0.625rem] bg-admin-blue-soft text-blue max-tablet:h-8.25 max-tablet:w-8.25 max-phone:h-9.25 max-phone:w-9.25"
             aria-hidden="true"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -289,37 +270,13 @@ export function Registration({ content }: { content: SiteContent }) {
           </span>
         </div>
 
-        {success ? (
-          <div
-            className="flex min-h-127.5 flex-col items-center justify-center gap-5.75 text-center max-phone:min-h-117.5"
-            role="status"
-          >
-            <Confetti active />
-            <span className="grid h-19 w-19 place-items-center rounded-full bg-[#def3ee] text-[#00867d]">
-              <Check size={36} aria-hidden="true" />
-            </span>
-            <h3 className="text-[2rem] font-extrabold tracking-[-0.0625rem] max-phone:text-[1.6875rem]">You’re in!</h3>
-            <p className="max-w-85 text-[0.875rem] leading-[1.8] text-[#62687b]">Your registration was received. Join the WhatsApp community to meet your Trybe.</p>
-            <a
-              className="inline-flex items-center justify-center gap-3 rounded-[0.4375rem] border-0 bg-yellow px-6.25 py-4.75 text-[0.625rem] leading-normal font-extrabold tracking-[0.025rem] text-navy [transition:transform_0.2s,box-shadow_0.2s,background_0.2s] hover:transform-[translateY(-0.1875rem)] hover:bg-[#ffe24e] hover:shadow-[0_0.4375rem_#101c491f] active:transform-[translateY(0.0625rem)] active:shadow-none max-phone:gap-2.25 max-phone:px-3.25 max-phone:py-4.25 max-phone:text-[0.5625rem]"
-              href={registration.whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              JOIN THE WHATSAPP GROUP <ArrowUpRight size={20} aria-hidden="true" />
-            </a>
-          </div>
-        ) : (
-          <form name="fyf-registration" noValidate onSubmit={onSubmit}>
-            <p hidden>
-              <label>Leave this empty <input tabIndex={-1} autoComplete="off" {...register("botField")} /></label>
-            </p>
-            <fieldset
-              className="m-0 grid min-w-0 gap-5.25 border-0 p-0 max-phone:gap-5.5"
-              disabled={editMode || isSubmitting}
-            >
+        <form name="fyf-registration" noValidate onSubmit={onSubmit}>
+          <p hidden>
+            <label>Leave this empty <input tabIndex={-1} autoComplete="off" {...register("botField")} /></label>
+          </p>
+          <fieldset className="m-0 grid min-w-0 gap-5.25 border-0 p-0 max-phone:gap-5.5">
               <legend className="sr-only">{form.legend}</legend>
-              <p className="m-0 mb-3 text-[0.6875rem] font-semibold text-muted">{form.requiredNote}</p>
+              <p className="m-0 mb-3 text-[0.6875rem] font-semibold text-muted">* indicates a required question.</p>
               {renderFieldRows(form.fields, register, errors)}
               <div className="flex items-start gap-2.25 rounded-md bg-[#f5f8fb] p-3.25 text-[#65738b]">
                 <LockKeyhole size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -338,22 +295,8 @@ export function Registration({ content }: { content: SiteContent }) {
                 </label>
                 {errors.consent && <span className={fieldError}>{errors.consent.message}</span>}
               </div>
-              {registerMutation.isError && (
-                <p
-                  className="m-0 block rounded-md border border-[#eec6cc] bg-[#fff0f0] p-3.25 text-[0.75rem] leading-[1.7] text-[#a12232]"
-                  role="alert"
-                >
-                  {registerMutation.error instanceof Error
-                    ? registerMutation.error.message
-                    : "Something went wrong. Please try again."}
-                </p>
-              )}
-              <button
-                className={`${submitBase} ${submitDisabled ? submitDisabledClass : submitEnabledClass}`}
-                type="submit"
-              >
-                {isSubmitting ? "SUBMITTING…" : form.submitLabel}{" "}
-                <ArrowUpRight size={20} aria-hidden="true" />
+              <button className={`${submitBase} ${submitEnabledClass}`} type="submit">
+                {form.submitLabel} <ArrowUpRight size={20} aria-hidden="true" />
               </button>
               <p
                 className="-mt-2.25 text-center text-[0.5625rem] leading-[1.6] text-[#697287] max-phone:text-[0.5625rem]"
@@ -363,7 +306,6 @@ export function Registration({ content }: { content: SiteContent }) {
               </p>
             </fieldset>
           </form>
-        )}
       </div>
     </section>
   );

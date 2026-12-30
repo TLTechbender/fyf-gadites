@@ -107,29 +107,31 @@ export function Hero({ content }: { content: SiteContent }) {
 }
 
 export function Ticker({ items }: { items: RichText[] }) {
-  const { editMode, change } = useEdit();
+  const { editMode, updateField } = useEdit();
   return (
     <div
-      className="flex min-h-13.75 items-center justify-center gap-9.5 overflow-hidden bg-navy text-[1.25rem] whitespace-nowrap text-yellow max-laptop:gap-6.25 max-tablet:min-h-12 max-tablet:justify-start max-tablet:px-6 max-phone:gap-6 max-phone:overflow-x-auto max-phone:px-4 max-phone:scrollbar-thin"
-      aria-hidden="true"
+      className={`flex min-h-13.75 items-center bg-navy text-[1.25rem] whitespace-nowrap text-yellow max-tablet:min-h-12 ${editMode ? "gap-3" : "overflow-x-auto scrollbar-thin max-tablet:px-6 max-phone:px-4"}`}
+      aria-hidden={editMode ? undefined : true}
     >
-      <div className="flex items-center justify-center gap-6.25 whitespace-nowrap max-phone:justify-start">
+      <div
+        className={`flex items-center gap-6.25 whitespace-nowrap ${editMode ? "min-w-0 flex-1 justify-center overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden" : "mx-auto w-max justify-center"}`}
+      >
         {items.map((item, i) => (
           <Fragment key={i}>
             {editMode ? (
               <span className={cx("group relative inline-flex items-center", tickerSpanClass)}>
-                <EditableRichText
+                <EditableText
                   fieldKey={`ticker.${i}`}
-                  value={item}
-                  mode="color"
-                  multiline={false}
+                  value={item.text}
                   className={tickerSpanClass}
+                  textColorOnEdit="#000000"
+                  onCommit={(text) => updateField(`ticker.${i}`, { text, ranges: [] })}
                 />
                 <button
                   type="button"
-                  className="absolute top-1/2 -right-5 grid h-4.5 w-4.5 cursor-pointer place-items-center rounded-full border-0 bg-[#b42332] p-0 text-white opacity-0 transform-[translateY(-50%)] group-hover:opacity-100"
+                  className="absolute top-1/2 -right-5 grid h-4.5 w-4.5 cursor-pointer place-items-center rounded-full border-0 bg-admin-danger p-0 text-white opacity-0 transform-[translateY(-50%)] group-hover:opacity-100"
                   title="Remove ticker item"
-                  onClick={() => change("ticker", items.filter((_, j) => j !== i))}
+                  onClick={() => updateField("ticker", items.filter((_, j) => j !== i))}
                 >
                   <Trash2 size={12} />
                 </button>
@@ -146,16 +148,18 @@ export function Ticker({ items }: { items: RichText[] }) {
             <Sparkles width={18} height={18} />
           </Fragment>
         ))}
-        {editMode && (
+      </div>
+      {editMode && (
+        <div className="flex shrink-0 items-center border-l border-yellow/30 bg-navy px-3 py-1.5">
           <button
             type="button"
             className="flex-none cursor-pointer rounded-full border border-dashed border-yellow bg-transparent px-3 py-1.25 font-body text-[0.625rem] font-extrabold tracking-[0.0625rem] text-yellow"
-            onClick={() => change("ticker", [...items, { text: "NEW ITEM", ranges: [] }])}
+            onClick={() => updateField("ticker", [...items, { text: "NEW ITEM", ranges: [] }])}
           >
             + Add item
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

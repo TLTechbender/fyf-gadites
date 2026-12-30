@@ -27,7 +27,7 @@ export function Header({ content }: { content: SiteContent }) {
             <EditableText fieldKey="nav.brandCaption" value={nav.brandCaption} />
           </span>
         </a>
-        <div className="flex gap-9 text-[0.8125rem] font-semibold max-tablet:gap-5.5 max-phone:hidden">
+        <div className="flex gap-9 text-[0.8125rem] font-semibold max-tablet:hidden">
           {nav.links.map((link, i) => (
             <a key={link.href} href={link.href} className="hover:text-blue">
               <EditableText fieldKey={`nav.links.${i}.label`} value={link.label} />
@@ -35,10 +35,10 @@ export function Header({ content }: { content: SiteContent }) {
           ))}
         </div>
         <a
-          className="inline-flex items-center justify-center gap-4 rounded-[0.4375rem] border-0 bg-navy px-4.5 py-3 text-[0.75rem] leading-normal font-extrabold tracking-[0.025rem] text-white [transition:transform_0.2s,box-shadow_0.2s,background_0.2s] hover:transform-[translateY(-0.1875rem)] hover:shadow-[0_0.4375rem_#101c491f] active:transform-[translateY(0.0625rem)] active:shadow-none max-phone:mr-4 max-phone:ml-auto max-phone:gap-2.5 max-phone:px-3 max-phone:py-2.5 max-phone:text-[0.625rem]"
+          className="inline-flex items-center justify-center gap-4 rounded-[0.4375rem] border-0 bg-navy px-4.5 py-3 text-[0.75rem] leading-normal font-extrabold tracking-[0.025rem] text-white [transition:transform_0.2s,box-shadow_0.2s,background_0.2s] hover:transform-[translateY(-0.1875rem)] hover:shadow-[0_0.4375rem_#101c491f] active:transform-[translateY(0.0625rem)] active:shadow-none max-tablet:hidden"
           href="#register"
         >
-          <EditableText fieldKey="nav.ctaLabel" value={nav.ctaLabel} />
+          <EditableText fieldKey="nav.ctaLabel"  value={nav.ctaLabel}  textColorOnEdit="#14161a" />
           <ArrowUpRight size={17} aria-hidden="true" />
         </a>
         <MobileMenu nav={nav} />

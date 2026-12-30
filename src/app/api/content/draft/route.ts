@@ -1,7 +1,7 @@
-import { AppError, appResponse, catchAsync } from "@/lib/api/server";
-import { getAdminUser } from "@/lib/auth";
-import { getStore } from "@/lib/store";
-import { siteContentSchema } from "@/content/schema";
+import { AppError, appResponse, catchAsync } from "@/shared/lib/apiUtilsServer";
+import { getAdminUser } from "@/features/admin/lib/adminSession";
+import { store } from "@/shared/lib/supabaseStore";
+import { siteContentSchema } from "@/shared/content/siteContentSchema";
 
 export const POST = catchAsync(async (request) => {
   const user = await getAdminUser();
@@ -18,7 +18,7 @@ export const POST = catchAsync(async (request) => {
   }
 
   try {
-    const edition = await getStore().saveDraft(body.id, parsed.data);
+    const edition = await store.saveDraft(body.id, parsed.data);
     return appResponse({ edition });
   } catch (error) {
     throw new AppError(

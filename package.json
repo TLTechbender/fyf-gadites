@@ -13,7 +13,8 @@
     "db:stop": "npx supabase stop",
     "db:reset": "npx supabase db reset",
     "env:local": "node scripts/local-env.mjs",
-    "dev:local": "node scripts/local-env.mjs && next dev"
+    "dev:local": "node scripts/local-env.mjs && next dev",
+    "db:types": "supabase gen types typescript --local > src/shared/lib/database.types.ts"
   },
   "license": "UNLICENSED",
   "private": "true",

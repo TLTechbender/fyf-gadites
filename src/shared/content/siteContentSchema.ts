@@ -45,12 +45,15 @@ export function toSegments(value: RichText): RichSegment[] {
   if (!len) return [];
   const bounds = new Set<number>([0, len]);
   const ranges = value.ranges
-    .map((r) => ({
-      start: Math.max(0, Math.min(len, Math.min(r.start, r.end))),
-      end: Math.max(0, Math.min(len, Math.max(r.start, r.end))),
-      color: r.color,
-      decorate: r.decorate,
-    }))
+    .map((r) => {
+      let start = Math.max(0, Math.min(len, Math.min(r.start, r.end)));
+      let end = Math.max(0, Math.min(len, Math.max(r.start, r.end)));
+      // Highlights/color never include surrounding whitespace, so inline-block
+      // decorated spans cannot visually eat the space after a word.
+      while (start < end && /\s/.test(value.text[start])) start++;
+      while (end > start && /\s/.test(value.text[end - 1])) end--;
+      return { start, end, color: r.color, decorate: r.decorate };
+    })
     .filter((r) => r.end > r.start);
   for (const r of ranges) {
     bounds.add(r.start);
@@ -86,11 +89,14 @@ export function applyRange(
   style: { color?: string | null; decorate?: boolean | null },
 ): RichText {
   const len = value.text.length;
-  const a = Math.max(0, Math.min(len, Math.min(start, end)));
-  const b = Math.max(0, Math.min(len, Math.max(start, end)));
-  if (a === b) return value;
-
+  let a = Math.max(0, Math.min(len, Math.min(start, end)));
+  let b = Math.max(0, Math.min(len, Math.max(start, end)));
   const isClearing = style.color === null || style.decorate === null;
+  if (!isClearing && style.decorate === true) {
+    while (a < b && /\s/.test(value.text[a])) a++;
+    while (b > a && /\s/.test(value.text[b - 1])) b--;
+  }
+  if (a === b) return value;
   const next: StyledRange[] = [];
 
   for (const r of value.ranges) {
@@ -135,7 +141,7 @@ const featureSchema = z.object({
 
 const posterSchema = z.object({
   image: imageRefSchema,
-  caption: z.string(),
+  caption: z.string().trim().min(1, "A poster caption is required."),
 });
 
 const stepSchema = z.object({
@@ -144,30 +150,10 @@ const stepSchema = z.object({
   text: z.string(),
 });
 
-/** The columns that always exist on `registrations`. Everything else lives in `answers`. */
-export const CORE_COLUMNS = [
-  "full_name",
-  "nickname",
-  "gender",
-  "whatsapp",
-  "department",
-  "faculty",
-  "current_level",
-  "hostel_address",
-  "expectations",
-  "referral_source",
-  "told_friend",
-] as const;
-
-export type CoreColumn = (typeof CORE_COLUMNS)[number];
-
-export function isCoreColumn(id: string): id is CoreColumn {
-  return (CORE_COLUMNS as readonly string[]).includes(id);
-}
-
 /**
- * One dynamic form question. `id` matches a real column for core fields;
- * custom fields use a stable id and are stored inside `registrations.answers`.
+ * One dynamic form question. Every answer is stored inside
+ * `registrations.answers` JSONB; `consent` and `botField` are hardcoded by
+ * `buildRegistrationSchema` and are never part of this editable list.
  */
 export const formFieldSchema = z.object({
   id: z.string().min(1).regex(/^[a-z0-9_]+$/),
@@ -186,7 +172,6 @@ const formCopySchema = z.object({
   tag: z.string(),
   title: z.string(),
   subtitle: z.string(),
-  requiredNote: z.string(),
   legend: z.string(),
   fields: z.array(formFieldSchema),
   consentLabel: z.string(),
@@ -203,7 +188,6 @@ export const siteContentSchema = z.object({
     ogDescription: z.string(),
     ogImage: imageRefSchema,
     favicon: imageRefSchema,
-    twitterCard: z.enum(["summary", "summary_large_image"]),
   }),
   nav: z.object({
     brandMain: z.string(),
@@ -273,37 +257,5 @@ export type SiteContent = z.infer<typeof siteContentSchema>;
 export type Poster = z.infer<typeof posterSchema>;
 export type Feature = z.infer<typeof featureSchema>;
 
-/** A single event edition ("FYF 4.0"). */
-export type EventEdition = {
-  id: string;
-  slug: string;
-  name: string;
-  isLive: boolean;
-  published: SiteContent;
-  draft: SiteContent;
-  createdAt: string;
-  updatedAt: string;
-  publishedAt: string | null;
-};
-
-/** One registration submission as stored in the database. */
-export type Registration = {
-  id: string;
-  event_id: string;
-  full_name: string;
-  nickname: string;
-  gender: string;
-  whatsapp: string;
-  department: string;
-  faculty: string;
-  current_level: string;
-  hostel_address: string;
-  expectations: string;
-  referral_source: string;
-  told_friend: string;
-  consent: boolean;
-  answers: Record<string, unknown>;
-  submitted_at: string;
-  reviewed_at: string | null;
-  notes: string | null;
-};
+/** DB row types derived from Supabase-generated types + JSONB overrides. */
+export type { EventEdition, Registration } from "@/shared/lib/dbTypes";

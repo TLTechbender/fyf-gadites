@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { EditContext } from "@/features/preview/lib/editContext";
+import { previewBridge } from "@/features/preview/lib/previewBridge";
 import { LandingPage } from "@/features/preview/components/LandingPage";
 import type { SiteContent } from "@/shared/content/siteContentSchema";
-import { AppProviders } from "@/shared/lib/queryClientProvider";
-
 /**
  * Rendered inside the admin's preview iframe. The parent editor sends the
  * draft content over postMessage; edits made here are sent back up.
@@ -13,24 +12,32 @@ import { AppProviders } from "@/shared/lib/queryClientProvider";
 export default function PreviewPage() {
   const [content, setContent] = useState<SiteContent | null>(null);
 
+  useEffect(
+    () =>
+      previewBridge.iframe.listen((message) => {
+        if (message.type === "content") setContent(message.content);
+        if (message.type === "scroll") {
+          const el = document.querySelector(`[data-field^="${message.key}"]`);
+          el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }),
+    [],
+  );
+
   useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      const data = event.data as { type?: string; content?: SiteContent; key?: string };
-      if (!data || typeof data !== "object") return;
-      if (data.type === "content" && data.content) setContent(data.content);
-      if (data.type === "scroll" && typeof data.key === "string") {
-        const el = document.querySelector(`[data-field^="${data.key}"]`);
-        el?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    };
-    window.addEventListener("message", onMessage);
-    window.parent.postMessage({ type: "ready" }, "*");
-    return () => window.removeEventListener("message", onMessage);
+    previewBridge.iframe.send({ type: "ready" });
   }, []);
 
-  const change = (key: string, value: unknown) => {
-    window.parent.postMessage({ type: "change", key, value }, "*");
-  };
+  // In edit mode, links inside the iframe must never navigate or smooth-scroll.
+  useEffect(() => {
+    const blockLinks = (event: MouseEvent) => {
+      if ((event.target as Element | null)?.closest("a")) event.preventDefault();
+    };
+    document.addEventListener("click", blockLinks, true);
+    return () => document.removeEventListener("click", blockLinks, true);
+  }, []);
+
+  const updateField = previewBridge.iframe.updateField;
 
   if (!content) {
     return (
@@ -48,15 +55,10 @@ export default function PreviewPage() {
     );
   }
 
-
-  /** Todo:
-   * I hate the context api, depending on if I learn that new technique or zustand, would do one or the other
-   */
+ 
   return (
-    <AppProviders>
-      <EditContext.Provider value={{ editMode: true, change }}>
-        <LandingPage content={content} />
-      </EditContext.Provider>
-    </AppProviders>
+    <EditContext.Provider value={{ editMode: true, updateField }}>
+      <LandingPage content={content} />
+    </EditContext.Provider>
   );
 }

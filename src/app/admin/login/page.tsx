@@ -1,8 +1,5 @@
-import { LoginForm } from "@/components/admin/LoginForm";
-import { isSupabaseConfigured } from "@/lib/supabase";
-
-export const dynamic = "force-dynamic";
+import { LoginForm } from "@/features/admin/components/LoginForm";
 
 export default function LoginPage() {
-  return <LoginForm demoMode={!isSupabaseConfigured()} />;
+  return <LoginForm />;
 }

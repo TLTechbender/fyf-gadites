@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUpRight, Compass, GraduationCap, Plus, Trash2, Upload, Users } from "lucide-react";
-import type { SiteContent } from "@/shared/content/siteContentSchema";
-import { useUpload } from "@/features/preview/lib/queries/usePreviewUpload";
-import { EditableImage, EditableText } from "./editable";
+import type { Poster, SiteContent } from "@/shared/content/siteContentSchema";
+import { useUploadImage } from "@/features/admin/hooks/useAdminActions";
+import { describeActionError, isRetryableError } from "@/shared/lib/actionErrors";
+import { MAX_IMAGE_LABEL } from "@/shared/lib/uploadLimits";
+import { UploadError } from "@/features/admin/components/UploadError";
+import { EditableText } from "./editable";
 import { useEdit } from "@/features/preview/lib/editContext";
 import { PosterLightbox } from "@/features/landing/components/PosterLightbox";
 
@@ -17,7 +21,7 @@ const featureIcons = {
 const featureCards = [
   "relative overflow-hidden rounded-xl bg-[#eaf5ff] p-[1.75rem_1.6875rem_1.9375rem] [transition:transform_0.25s] hover:transform-[translateY(-0.3125rem)] max-laptop:p-[1.5rem_1.25rem] max-tablet:p-[1.25rem_1rem] max-phone:min-h-41.25 max-phone:p-[1.4375rem_1.5rem]",
   "relative overflow-hidden rounded-xl bg-[#fff5c4] p-[1.75rem_1.6875rem_1.9375rem] transform-[rotate(-1.5deg)] [transition:transform_0.25s] hover:transform-[rotate(0deg)_translateY(-0.3125rem)] max-laptop:p-[1.5rem_1.25rem] max-tablet:p-[1.25rem_1rem] max-phone:min-h-41.25 max-phone:p-[1.4375rem_1.5rem] max-phone:transform-[rotate(-1deg)]",
-  "relative overflow-hidden rounded-xl bg-[#def3ee] p-[1.75rem_1.6875rem_1.9375rem] [transition:transform_0.25s] hover:transform-[translateY(-0.3125rem)] max-laptop:p-[1.5rem_1.25rem] max-tablet:p-[1.25rem_1rem] max-phone:min-h-41.25 max-phone:p-[1.4375rem_1.5rem]",
+  "relative overflow-hidden rounded-xl bg-admin-teal-soft p-[1.75rem_1.6875rem_1.9375rem] [transition:transform_0.25s] hover:transform-[translateY(-0.3125rem)] max-laptop:p-[1.5rem_1.25rem] max-tablet:p-[1.25rem_1rem] max-phone:min-h-41.25 max-phone:p-[1.4375rem_1.5rem]",
 ] as const;
 
 const containerClass =
@@ -92,36 +96,88 @@ export function About({ content }: { content: SiteContent }) {
   );
 }
 
+type PendingPoster = {
+  file: File;
+  preview: string;
+  caption: string;
+  alt: string;
+  replacingIndex: number | null;
+};
+
 export function Gallery({ content }: { content: SiteContent }) {
   const { gallery } = content;
-  const { editMode, change } = useEdit();
-  const upload = useUpload();
+  const { editMode, updateField } = useEdit();
+  const upload = useUploadImage();
   const [active, setActive] = useState<number | null>(null);
+  const [pending, setPending] = useState<PendingPoster | null>(null);
+  const [captionError, setCaptionError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failedUpload, setFailedUpload] = useState<PendingPoster | null>(null);
 
-  const addPoster = async (file: File) => {
+  const closePending = () => {
+    if (pending) URL.revokeObjectURL(pending.preview);
+    setPending(null);
+    setCaptionError(null);
     setError(null);
-    try {
-      const data = await upload.mutateAsync(file);
-      change("gallery.posters", [
-        ...gallery.posters,
-        {
-          image: {
-            url: data.url,
-            path: data.path,
-            alt: file.name.replace(/\.[^.]+$/, ""),
-            width: data.width,
-            height: data.height,
-          },
-          caption: "New poster.",
-        },
-      ]);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Upload failed");
+  };
+
+  const pickFile = (file: File, replacingIndex: number | null, poster?: Poster) => {
+    setError(null);
+    setCaptionError(null);
+    setPending({
+      file,
+      preview: URL.createObjectURL(file),
+      caption: replacingIndex === null ? "" : poster?.caption ?? "",
+      alt: replacingIndex === null ? file.name.replace(/\.[^.]+$/, "") : poster?.image.alt ?? "",
+      replacingIndex,
+    });
+  };
+
+  const submitPendingFor = (current: PendingPoster) => {
+    const caption = current.caption.trim();
+    if (!caption) {
+      setCaptionError("A caption is required before adding this poster.");
+      return;
     }
+    setError(null);
+    setFailedUpload(null);
+    const original = gallery.posters;
+    const alt = current.alt.trim() || caption;
+    const applyPoster = (next: Poster) => {
+      if (current.replacingIndex === null) updateField("gallery.posters", [...original, next]);
+      else updateField("gallery.posters", original.map((p, i) => (i === current.replacingIndex ? next : p)));
+    };
+    upload
+      .mutateAsync({
+        file: current.file,
+        onOptimistic: (preview) =>
+          applyPoster({ image: { url: preview.url, path: "", alt, width: preview.width, height: preview.height }, caption }),
+        onRollback: () => updateField("gallery.posters", original),
+      })
+      .then(({ url, path, width, height }) => {
+        applyPoster({ image: { url, path, alt, width, height }, caption });
+        closePending();
+      })
+      .catch((e) => {
+        setFailedUpload(current);
+        setError(describeActionError(e, "Upload image"));
+      });
+  };
+
+  const submitPending = () => {
+    if (pending) submitPendingFor(pending);
   };
 
   const addCardIndex = gallery.posters.length + 1;
+
+  // Render into the admin window when embedded in the preview iframe so the
+  // modal covers the whole screen instead of being clipped to the iframe.
+  const portalTarget =
+    typeof document === "undefined"
+      ? null
+      : window.parent !== window
+        ? window.parent.document.body
+        : document.body;
 
   return (
     <section
@@ -149,25 +205,43 @@ export function Gallery({ content }: { content: SiteContent }) {
         <div className="grid grid-cols-3 gap-5.5 max-tablet:gap-3.75 max-phone:-mr-5 max-phone:flex max-phone:gap-3.75 max-phone:overflow-x-auto max-phone:pr-5 max-phone:pb-3.5 max-phone:snap-x max-phone:snap-mandatory">
           {gallery.posters.map((poster, i) => (
             <div
-              className={`group rounded-[0.625rem] bg-white p-2 shadow-[0_0.1875rem_0.5625rem_#101c4908] [transition:transform_0.25s] hover:transform-[translateY(-0.3125rem)] max-phone:flex-[0_0_80%] max-phone:snap-start ${i === 3 ? " col-start-1 col-end-2" : i === 4 ? " col-start-2 col-end-3" : ""}`}
+              className={`group relative rounded-[0.625rem] bg-white p-2 shadow-[0_0.1875rem_0.5625rem_#101c4908] [transition:transform_0.25s] hover:transform-[translateY(-0.3125rem)] max-phone:flex-[0_0_80%] max-phone:snap-start ${i === 3 ? " col-start-1 col-end-2" : i === 4 ? " col-start-2 col-end-3" : ""}`}
               key={i}
             >
               {editMode ? (
-                <>
-                  <button
-                    type="button"
-                    className="absolute top-3.5 right-3.5 z-6 grid h-7.5 w-7.5 cursor-pointer place-items-center rounded-full border-0 bg-[#b42332] p-0 text-white opacity-0 shadow-[0_0.25rem_0.75rem_rgba(16,28,73,0.3)] [transition:opacity_0.15s_ease] group-hover:opacity-100 focus-visible:opacity-100"
-                    title="Delete poster"
-                    onClick={() => change("gallery.posters", gallery.posters.filter((_, j) => j !== i))}
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                  <EditableImage
-                    fieldKey={`gallery.posters.${i}.image`}
-                    image={poster.image}
+                <div className="relative">
+                  <img
+                    src={poster.image.url}
+                    alt={poster.image.alt || poster.caption}
+                    loading="lazy"
                     className="aspect-4/5 h-auto w-full rounded-md bg-[#e3ecf1] object-contain"
                   />
-                </>
+                  <button
+                    type="button"
+                    className="absolute top-3.5 right-3.5 z-6 grid h-7.5 w-7.5 cursor-pointer place-items-center rounded-full border-0 bg-admin-danger p-0 text-white opacity-0 shadow-[0_0.25rem_0.75rem_rgba(16,28,73,0.3)] [transition:opacity_0.15s_ease] group-hover:opacity-100 focus-visible:opacity-100"
+                    title="Delete poster"
+                    onClick={() => updateField("gallery.posters", gallery.posters.filter((_, j) => j !== i))}
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="absolute right-3.5 bottom-3.5 z-6 inline-flex cursor-pointer items-center gap-1.5 rounded-full border-0 bg-navy px-3 py-1.5 font-body text-[0.625rem] font-bold text-white opacity-0 shadow-[0_0.25rem_0.75rem_rgba(16,28,73,0.3)] [transition:opacity_0.15s_ease] group-hover:opacity-100 focus-visible:opacity-100"
+                    title="Replace poster"
+                    onClick={() => {
+                      const input = document.createElement("input");
+                      input.type = "file";
+                      input.accept = "image/jpeg,image/png,image/webp,image/svg+xml";
+                      input.onchange = () => {
+                        const f = input.files?.[0];
+                        if (f) pickFile(f, i, poster);
+                      };
+                      input.click();
+                    }}
+                  >
+                    <Upload size={12} aria-hidden="true" /> Replace
+                  </button>
+                </div>
               ) : (
                 <button
                   type="button"
@@ -192,7 +266,7 @@ export function Gallery({ content }: { content: SiteContent }) {
 
           {editMode && (
             <label
-              className={`group grid min-h-75 cursor-pointer place-items-center rounded-[0.625rem] border-2 border-dashed border-[rgba(16,28,73,0.28)] bg-[#f4f8fc] p-2 shadow-[0_0.1875rem_0.5625rem_#101c4908] [transition:border-color_0.2s_ease,background_0.2s_ease,transform_0.25s_ease] hover:border-blue hover:bg-[#eaf5fd] hover:transform-[translateY(-0.3125rem)] max-phone:flex-[0_0_80%] max-phone:snap-start ${addCardIndex === 4 ? " col-start-1 col-end-2" : addCardIndex === 5 ? " col-start-2 col-end-3" : ""}`}
+              className={`group grid min-h-75 cursor-pointer place-items-center rounded-[0.625rem] border-2 border-dashed border-[rgba(16,28,73,0.28)] bg-[#f4f8fc] p-2 shadow-[0_0.1875rem_0.5625rem_#101c4908] [transition:border-color_0.2s_ease,background_0.2s_ease,transform_0.25s_ease] hover:border-blue hover:bg-admin-blue-soft hover:transform-[translateY(-0.3125rem)] max-phone:flex-[0_0_80%] max-phone:snap-start ${addCardIndex === 4 ? " col-start-1 col-end-2" : addCardIndex === 5 ? " col-start-2 col-end-3" : ""}`}
             >
               <input
                 type="file"
@@ -200,8 +274,8 @@ export function Gallery({ content }: { content: SiteContent }) {
                 hidden
                 onChange={(e) => {
                   const f = e.target.files?.[0];
-                  if (f) void addPoster(f);
                   e.target.value = "";
+                  if (f) pickFile(f, null);
                 }}
               />
               <span className="grid justify-items-center gap-2 p-5 text-center text-navy">
@@ -209,8 +283,18 @@ export function Gallery({ content }: { content: SiteContent }) {
                   {upload.isPending ? <Plus size={28} /> : <Upload size={28} />}
                 </span>
                 <strong>{upload.isPending ? "Uploading…" : "Upload poster"}</strong>
-                <span>JPEG, PNG, WebP or SVG · max 5 MB</span>
-                {error && <span>{error}</span>}
+                <span>JPEG, PNG, WebP or SVG · max {MAX_IMAGE_LABEL}</span>
+                {error && (
+                  <UploadError
+                    message={error}
+                    canRetry={isRetryableError(upload.error)}
+                    onRetry={() => failedUpload && submitPendingFor(failedUpload)}
+                    onDismiss={() => {
+                      setError(null);
+                      setFailedUpload(null);
+                    }}
+                  />
+                )}
               </span>
             </label>
           )}
@@ -227,6 +311,78 @@ export function Gallery({ content }: { content: SiteContent }) {
           onChange={setActive}
           onClose={() => setActive(null)}
         />
+      )}
+      {pending && portalTarget && createPortal(
+        <div
+          className="fixed inset-0 z-9999 grid place-items-center bg-[rgba(16,28,73,0.45)] p-4 backdrop-blur-[0.125rem]"
+          onClick={closePending}
+        >
+          <div
+            className="grid w-[min(26rem,100%)] gap-3 rounded-lg border border-admin-border bg-white p-4 text-left font-body text-admin-ink shadow-[0_1.25rem_3.75rem_rgba(16,28,73,0.28)]"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={pending.replacingIndex === null ? "Add poster" : "Replace poster"}
+          >
+            <strong className="text-[0.875rem]">
+              {pending.replacingIndex === null ? "Add poster" : "Replace poster"}
+            </strong>
+            <div className="grid place-items-center rounded-lg bg-admin-bg p-2">
+              <img src={pending.preview} alt="" className="max-h-60 max-w-full object-contain" />
+            </div>
+            <label className="grid gap-1.25 text-[0.78125rem] font-semibold">
+              <span>Caption <b className="text-admin-danger">*</b></span>
+              <input
+                className="w-full rounded-lg border border-[#dde3ec] px-2.5 py-2 font-body text-[0.75rem] font-normal text-admin-ink outline-none focus:border-admin-blue"
+                placeholder="e.g. Find your people."
+                value={pending.caption}
+                autoFocus
+                onChange={(e) => {
+                  setPending({ ...pending, caption: e.target.value });
+                  if (captionError) setCaptionError(null);
+                }}
+              />
+              {captionError && <span className="text-[0.75rem] font-normal text-admin-danger" role="alert">{captionError}</span>}
+            </label>
+            <label className="grid gap-1.25 text-[0.78125rem] font-semibold">
+              <span>Alt text</span>
+              <input
+                className="w-full rounded-lg border border-[#dde3ec] px-2.5 py-2 font-body text-[0.75rem] font-normal text-admin-ink outline-none focus:border-admin-blue"
+                value={pending.alt}
+                onChange={(e) => setPending({ ...pending, alt: e.target.value })}
+              />
+            </label>
+            {error && (
+              <UploadError
+                message={error}
+                canRetry={isRetryableError(upload.error)}
+                onRetry={() => failedUpload && submitPendingFor(failedUpload)}
+                onDismiss={() => {
+                  setError(null);
+                  setFailedUpload(null);
+                }}
+              />
+            )}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                className="cursor-pointer rounded-lg border border-admin-border bg-white px-3 py-1.5 font-body text-[0.75rem] font-bold text-admin-ink hover:bg-admin-subtle"
+                onClick={closePending}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="cursor-pointer rounded-lg border-0 bg-navy px-3 py-1.5 font-body text-[0.75rem] font-bold text-white hover:bg-[#1a2b66] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={upload.isPending || !pending.caption.trim()}
+                onClick={() => void submitPending()}
+              >
+                {upload.isPending ? "Uploading…" : pending.replacingIndex === null ? "Add poster" : "Replace poster"}
+              </button>
+            </div>
+          </div>
+        </div>,
+        portalTarget,
       )}
     </section>
   );

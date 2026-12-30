@@ -1,18 +1,6 @@
 import { NextResponse } from "next/server";
 import type { ApiErrorBody, ApiErrorCode, ApiFailure, ApiSuccess } from "@/shared/types/apiResponse";
 
-/**
- * Server-only API helpers.
- *
- * Routes throw `AppError` for anything that should reach the client with a
- * specific status, and are wrapped in `catchAsync` so unexpected errors still
- * produce a clean JSON response instead of a bare 500.
- */
-
-/***
- * See the client to know what we plan to add
- */
-
 
 const CODE_BY_STATUS: Record<number, ApiErrorCode> = {
   400: "BAD_REQUEST",
@@ -74,10 +62,7 @@ export function appError(error: unknown): NextResponse<ApiFailure> {
 
 type RouteHandler<Ctx> = (request: Request, context: Ctx) => Promise<Response> | Response;
 
-/**
- * Wraps a route handler so thrown `AppError`s (and unexpected errors) become
- * JSON error responses. Named after the Express pattern of the same idea.
- */
+
 export function catchAsync<Ctx = unknown>(handler: RouteHandler<Ctx>): RouteHandler<Ctx> {
   return async (request, context) => {
     try {
