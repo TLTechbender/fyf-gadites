@@ -31,7 +31,8 @@ export default function PreviewPage() {
   // In edit mode, links inside the iframe must never navigate or smooth-scroll.
   useEffect(() => {
     const blockLinks = (event: MouseEvent) => {
-      if ((event.target as Element | null)?.closest("a")) event.preventDefault();
+      if ((event.target as Element | null)?.closest("a"))
+        event.preventDefault();
     };
     document.addEventListener("click", blockLinks, true);
     return () => document.removeEventListener("click", blockLinks, true);
@@ -55,7 +56,6 @@ export default function PreviewPage() {
     );
   }
 
- 
   return (
     <EditContext.Provider value={{ editMode: true, updateField }}>
       <LandingPage content={content} />

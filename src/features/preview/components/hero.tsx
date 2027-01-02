@@ -1,7 +1,13 @@
 "use client";
 
 import { Fragment } from "react";
-import { ArrowRight, ArrowUpRight, Sparkles, Trash2, Users } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Sparkles,
+  Trash2,
+  Users,
+} from "lucide-react";
 import type { RichText, SiteContent } from "@/shared/content/siteContentSchema";
 import { EditableImage, EditableRichText, EditableText } from "./editable";
 import { useEdit } from "@/features/preview/lib/editContext";
@@ -43,21 +49,31 @@ export function Hero({ content }: { content: SiteContent }) {
             <EditableText fieldKey="hero.subtitle" value={hero.subtitle} />
           </div>
           <p className="mt-3.75 max-w-112.5 text-[0.8125rem] leading-[1.9] text-[#515f75] max-tablet:text-[0.75rem] max-tablet:leading-[1.8] max-phone:max-w-110 max-phone:text-[0.75rem]">
-            <EditableText fieldKey="hero.paragraph" value={hero.paragraph} multiline />
+            <EditableText
+              fieldKey="hero.paragraph"
+              value={hero.paragraph}
+              multiline
+            />
           </p>
           <div className="mt-7 flex items-center gap-6.75 max-laptop:gap-4.5 max-tablet:mt-5.25 max-tablet:flex-wrap max-tablet:gap-3.5 max-phone:mt-6.25 max-phone:flex-nowrap max-phone:gap-5.5">
             <a
               className="inline-flex items-center justify-center gap-5 rounded-[0.4375rem] border-0 bg-yellow px-6.25 py-4.75 text-[0.75rem] leading-normal font-extrabold tracking-[0.025rem] text-navy [transition:transform_0.2s,box-shadow_0.2s,background_0.2s] hover:transform-[translateY(-0.1875rem)] hover:bg-[#ffe24e] hover:shadow-[0_0.4375rem_#101c491f] active:transform-[translateY(0.0625rem)] active:shadow-none max-laptop:px-4.5 max-laptop:py-4.25 max-phone:gap-4.25 max-phone:px-4.5 max-phone:py-4 max-phone:text-[0.625rem]"
               href="#register"
             >
-              <EditableText fieldKey="hero.primaryCta" value={hero.primaryCta} />
+              <EditableText
+                fieldKey="hero.primaryCta"
+                value={hero.primaryCta}
+              />
               <ArrowUpRight size={20} aria-hidden="true" />
             </a>
             <a
               className="flex items-center gap-2.25 border-b border-[#101c4940] py-1.25 text-[0.75rem] font-bold hover:text-blue max-phone:gap-2 max-phone:text-[0.625rem]"
               href="#about"
             >
-              <EditableText fieldKey="hero.secondaryCta" value={hero.secondaryCta} />
+              <EditableText
+                fieldKey="hero.secondaryCta"
+                value={hero.secondaryCta}
+              />
               <ArrowRight size={17} aria-hidden="true" />
             </a>
           </div>
@@ -66,10 +82,16 @@ export function Hero({ content }: { content: SiteContent }) {
               <Users size={19} aria-hidden="true" />
             </span>
             <span>
-              <EditableText fieldKey="hero.footnoteLine1" value={hero.footnoteLine1} />
+              <EditableText
+                fieldKey="hero.footnoteLine1"
+                value={hero.footnoteLine1}
+              />
               <br />
               <strong className="font-semibold text-navy">
-                <EditableText fieldKey="hero.footnoteLine2" value={hero.footnoteLine2} />
+                <EditableText
+                  fieldKey="hero.footnoteLine2"
+                  value={hero.footnoteLine2}
+                />
               </strong>
             </span>
           </div>
@@ -88,12 +110,21 @@ export function Hero({ content }: { content: SiteContent }) {
           <div className="absolute bottom-4.5 -left-7.5 flex items-center gap-3 rounded-md border-2 border-navy bg-yellow px-4.75 py-3.75 text-[0.6875rem] leading-normal font-bold transform-[rotate(-7deg)] shadow-[0.25rem_0.25rem_0_var(--color-navy)] max-laptop:bottom-0 max-laptop:-left-2.5 max-tablet:bottom-0 max-tablet:-left-2.5 max-tablet:px-3.25 max-tablet:py-2.5 max-tablet:text-[0.5rem] max-phone:bottom-3.25 max-phone:-left-3 max-phone:px-3.75 max-phone:py-3 max-phone:text-[0.5625rem]">
             <Sparkles size={20} aria-hidden="true" />
             <span>
-              <EditableText fieldKey="hero.stickerLines.0" value={hero.stickerLines[0]} />
+              <EditableText
+                fieldKey="hero.stickerLines.0"
+                value={hero.stickerLines[0]}
+              />
               <br />
-              <EditableText fieldKey="hero.stickerLines.1" value={hero.stickerLines[1]} />
+              <EditableText
+                fieldKey="hero.stickerLines.1"
+                value={hero.stickerLines[1]}
+              />
               <br />
               <b className="font-black">
-                <EditableText fieldKey="hero.stickerLines.2" value={hero.stickerLines[2]} />
+                <EditableText
+                  fieldKey="hero.stickerLines.2"
+                  value={hero.stickerLines[2]}
+                />
               </b>
             </span>
           </div>
@@ -119,19 +150,31 @@ export function Ticker({ items }: { items: RichText[] }) {
         {items.map((item, i) => (
           <Fragment key={i}>
             {editMode ? (
-              <span className={cx("group relative inline-flex items-center", tickerSpanClass)}>
+              <span
+                className={cx(
+                  "group relative inline-flex items-center",
+                  tickerSpanClass,
+                )}
+              >
                 <EditableText
                   fieldKey={`ticker.${i}`}
                   value={item.text}
                   className={tickerSpanClass}
                   textColorOnEdit="#000000"
-                  onCommit={(text) => updateField(`ticker.${i}`, { text, ranges: [] })}
+                  onCommit={(text) =>
+                    updateField(`ticker.${i}`, { text, ranges: [] })
+                  }
                 />
                 <button
                   type="button"
                   className="absolute top-1/2 -right-5 grid h-4.5 w-4.5 cursor-pointer place-items-center rounded-full border-0 bg-admin-danger p-0 text-white opacity-0 transform-[translateY(-50%)] group-hover:opacity-100"
                   title="Remove ticker item"
-                  onClick={() => updateField("ticker", items.filter((_, j) => j !== i))}
+                  onClick={() =>
+                    updateField(
+                      "ticker",
+                      items.filter((_, j) => j !== i),
+                    )
+                  }
                 >
                   <Trash2 size={12} />
                 </button>
@@ -154,7 +197,12 @@ export function Ticker({ items }: { items: RichText[] }) {
           <button
             type="button"
             className="flex-none cursor-pointer rounded-full border border-dashed border-yellow bg-transparent px-3 py-1.25 font-body text-[0.625rem] font-extrabold tracking-[0.0625rem] text-yellow"
-            onClick={() => updateField("ticker", [...items, { text: "NEW ITEM", ranges: [] }])}
+            onClick={() =>
+              updateField("ticker", [
+                ...items,
+                { text: "NEW ITEM", ranges: [] },
+              ])
+            }
           >
             + Add item
           </button>

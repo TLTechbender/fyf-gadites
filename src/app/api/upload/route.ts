@@ -1,7 +1,11 @@
 import { AppError, appResponse, catchAsync } from "@/shared/lib/apiUtilsServer";
 import { getAdminUser } from "@/features/admin/lib/adminSession";
 import { createAdminSupabase } from "@/shared/lib/supabaseClients";
-import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_IMAGE_LABEL } from "@/shared/lib/uploadLimits";
+import {
+  ACCEPTED_IMAGE_TYPES,
+  MAX_IMAGE_BYTES,
+  MAX_IMAGE_LABEL,
+} from "@/shared/lib/uploadLimits";
 
 const ALLOWED = new Set<string>(ACCEPTED_IMAGE_TYPES);
 const EXT: Record<string, string> = {
@@ -21,10 +25,18 @@ export const POST = catchAsync(async (request) => {
     throw new AppError(400, "BAD_REQUEST", "No file provided.");
   }
   if (file.size > MAX_IMAGE_BYTES) {
-    throw new AppError(413, "PAYLOAD_TOO_LARGE", `Image must be ${MAX_IMAGE_LABEL} or smaller.`);
+    throw new AppError(
+      413,
+      "PAYLOAD_TOO_LARGE",
+      `Image must be ${MAX_IMAGE_LABEL} or smaller.`,
+    );
   }
   if (!ALLOWED.has(file.type)) {
-    throw new AppError(415, "UNSUPPORTED_MEDIA_TYPE", "Use a JPEG, PNG, WebP or SVG image.");
+    throw new AppError(
+      415,
+      "UNSUPPORTED_MEDIA_TYPE",
+      "Use a JPEG, PNG, WebP or SVG image.",
+    );
   }
 
   const width = Math.max(0, Math.round(Number(form.get("width") ?? 0)));

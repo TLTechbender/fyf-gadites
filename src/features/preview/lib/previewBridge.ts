@@ -1,6 +1,5 @@
 import type { SiteContent } from "@/shared/content/siteContentSchema";
 
-
 export type PreviewMessage =
   | { type: "ready" }
   | { type: "content"; content: SiteContent }
@@ -24,7 +23,6 @@ function parseMessage(data: unknown): PreviewMessage | null {
 }
 
 export const previewBridge = {
-
   parent: {
     send(iframe: HTMLIFrameElement | null, message: PreviewMessage): void {
       iframe?.contentWindow?.postMessage(message, window.location.origin);
@@ -42,7 +40,6 @@ export const previewBridge = {
       return () => window.removeEventListener("message", handler);
     },
   },
-
 
   iframe: {
     send(message: PreviewMessage): void {

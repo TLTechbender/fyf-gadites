@@ -20,7 +20,10 @@ export type ImageRef = z.infer<typeof imageRefSchema>;
 export const styledRangeSchema = z.object({
   start: z.number().int().min(0),
   end: z.number().int().min(0),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
   decorate: z.boolean().optional(),
 });
 
@@ -156,7 +159,10 @@ const stepSchema = z.object({
  * `buildRegistrationSchema` and are never part of this editable list.
  */
 export const formFieldSchema = z.object({
-  id: z.string().min(1).regex(/^[a-z0-9_]+$/),
+  id: z
+    .string()
+    .min(1)
+    .regex(/^[a-z0-9_]+$/),
   type: z.enum(["text", "textarea", "tel", "select", "radio", "checkbox"]),
   label: z.string().min(1),
   placeholder: z.string().default(""),

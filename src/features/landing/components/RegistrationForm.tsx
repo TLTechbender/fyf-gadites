@@ -4,7 +4,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import { ArrowUpRight, LockKeyhole, Sparkles } from "lucide-react";
-import type { FormFieldDef, SiteContent } from "@/shared/content/siteContentSchema";
+import type {
+  FormFieldDef,
+  SiteContent,
+} from "@/shared/content/siteContentSchema";
 import type { DynamicFormValues } from "@/features/landing/lib/registrationFormSchema";
 import { useRegistrationForm } from "../hooks/useRegistrationForm";
 import {
@@ -21,8 +24,7 @@ import {
 import { useRevealInView } from "../hooks/useRevealInView";
 import { Confetti } from "./confetti";
 
-const fieldError =
-  "block text-[0.625rem] leading-[1.6] text-admin-danger";
+const fieldError = "block text-[0.625rem] leading-[1.6] text-admin-danger";
 const submitError =
   "block rounded-md border border-[#eec6cc] bg-admin-danger-soft p-3.25 text-[0.75rem] leading-[1.7] text-[#a12232]";
 const inputBase =
@@ -34,7 +36,15 @@ const labelBase =
 const formCardBase =
   "rounded-2xl border border-[#e1e6ed] bg-white p-7.5 shadow-[0_0.875rem_2.5rem_#101c4908] max-laptop:p-6.25 max-tablet:p-5.5 max-phone:rounded-xl max-phone:px-5 max-phone:py-6";
 
-function AnimatedError({ id, error, className = fieldError }: { id?: string; error?: string | null; className?: string }) {
+function AnimatedError({
+  id,
+  error,
+  className = fieldError,
+}: {
+  id?: string;
+  error?: string | null;
+  className?: string;
+}) {
   const reduced = useReducedMotion();
   return (
     <AnimatePresence>
@@ -74,11 +84,17 @@ function FormField({
     <div className="flex min-w-0 flex-col gap-2">
       {id ? (
         <label htmlFor={id} className={labelBase}>
-          {label} <span aria-hidden="true" className="text-admin-danger">*</span>
+          {label}{" "}
+          <span aria-hidden="true" className="text-admin-danger">
+            *
+          </span>
         </label>
       ) : (
         <div className="text-[0.8125rem] font-bold">
-          {label} <span aria-hidden="true" className="text-admin-danger">*</span>
+          {label}{" "}
+          <span aria-hidden="true" className="text-admin-danger">
+            *
+          </span>
         </div>
       )}
       {children}
@@ -112,9 +128,10 @@ function FieldControl({
     ...common,
     "aria-invalid": Boolean(error),
     "aria-required": field.required,
-    "aria-describedby": [field.hint ? `${id}-hint` : "", error ? `${id}-error` : ""]
-      .filter(Boolean)
-      .join(" ") || undefined,
+    "aria-describedby":
+      [field.hint ? `${id}-hint` : "", error ? `${id}-error` : ""]
+        .filter(Boolean)
+        .join(" ") || undefined,
   };
 
   if (field.type === "textarea") {
@@ -135,8 +152,14 @@ function FieldControl({
     return (
       <FormField id={id} label={field.label} hint={field.hint} error={error}>
         <select id={id} className={selectInput} {...aria}>
-          <option value="" disabled>{field.placeholder || "Select an option"}</option>
-          {field.options.map((o) => <option key={o} value={o}>{o}</option>)}
+          <option value="" disabled>
+            {field.placeholder || "Select an option"}
+          </option>
+          {field.options.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
         </select>
       </FormField>
     );
@@ -145,12 +168,26 @@ function FieldControl({
     return (
       <fieldset className="m-0 border-0 p-0" aria-invalid={Boolean(error)}>
         <legend className={labelBase}>
-          {field.label} {field.required && <span aria-hidden="true" className="text-admin-danger">*</span>}
+          {field.label}{" "}
+          {field.required && (
+            <span aria-hidden="true" className="text-admin-danger">
+              *
+            </span>
+          )}
         </legend>
         <div className="mt-3 flex gap-8.75">
           {field.options.map((o) => (
-            <label key={o} className="flex cursor-pointer items-center gap-2 text-[0.75rem]">
-              <input type="radio" value={o} className="h-4 w-4 shrink-0 accent-blue" {...aria} /> {o}
+            <label
+              key={o}
+              className="flex cursor-pointer items-center gap-2 text-[0.75rem]"
+            >
+              <input
+                type="radio"
+                value={o}
+                className="h-4 w-4 shrink-0 accent-blue"
+                {...aria}
+              />{" "}
+              {o}
             </label>
           ))}
         </div>
@@ -168,7 +205,12 @@ function FieldControl({
             {...aria}
           />
           <span className="text-[0.625rem] leading-[1.8] text-[#62687b] max-phone:text-[0.625rem]">
-            {field.label} {field.required && <b aria-hidden="true" className="text-blue">*</b>}
+            {field.label}{" "}
+            {field.required && (
+              <b aria-hidden="true" className="text-blue">
+                *
+              </b>
+            )}
           </span>
         </label>
         <AnimatedError error={error} />
@@ -223,9 +265,16 @@ function FieldCascade({
     halfRow = [];
     rows.push(
       item(
-        <div className={`grid gap-4 max-tablet:gap-2.5 max-phone:gap-3 ${pair.length === 2 ? "grid-cols-[1fr_1fr] max-phone:grid-cols-1" : "grid-cols-1"}`}>
+        <div
+          className={`grid gap-4 max-tablet:gap-2.5 max-phone:gap-3 ${pair.length === 2 ? "grid-cols-[1fr_1fr] max-phone:grid-cols-1" : "grid-cols-1"}`}
+        >
           {pair.map((f) => (
-            <FieldControl key={f.id} field={f} register={register} error={errors[f.id]?.message} />
+            <FieldControl
+              key={f.id}
+              field={f}
+              register={register}
+              error={errors[f.id]?.message}
+            />
           ))}
         </div>,
         key,
@@ -235,7 +284,10 @@ function FieldCascade({
   };
 
   fields.forEach((field, i) => {
-    if (field.width === "half" && !["radio", "checkbox", "textarea"].includes(field.type)) {
+    if (
+      field.width === "half" &&
+      !["radio", "checkbox", "textarea"].includes(field.type)
+    ) {
       halfRow.push(field);
       if (halfRow.length === 2) flush(`row-${i}`);
       return;
@@ -243,7 +295,11 @@ function FieldCascade({
     flush(`before-${i}`);
     rows.push(
       item(
-        <FieldControl field={field} register={register} error={errors[field.id]?.message} />,
+        <FieldControl
+          field={field}
+          register={register}
+          error={errors[field.id]?.message}
+        />,
         field.id,
         index++,
       ),
@@ -269,9 +325,10 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
   const submitDisabled = isSubmitting || !isValid;
   const showHint = !isValid && !isSubmitting;
 
- 
   const cardRef = useRef<HTMLDivElement>(null);
-  const [lockedHeight, setLockedHeight] = useState<number | undefined>(undefined);
+  const [lockedHeight, setLockedHeight] = useState<number | undefined>(
+    undefined,
+  );
   useEffect(() => {
     if (isSuccess) {
       setLockedHeight(cardRef.current?.offsetHeight);
@@ -319,8 +376,13 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
               animate="visible"
               transition={{ ...SPRING, delay: 0.04 }}
             >
-              <Sparkles size={13} aria-hidden="true" className="flex-none text-[#b28a00]" />
-              OFFICIAL CONFIRMATION · {content.nav.brandMain} {content.nav.brandEdition}
+              <Sparkles
+                size={13}
+                aria-hidden="true"
+                className="flex-none text-[#b28a00]"
+              />
+              OFFICIAL CONFIRMATION · {content.nav.brandMain}{" "}
+              {content.nav.brandEdition}
             </motion.span>
             <motion.span
               className="grid h-19 w-19 place-items-center rounded-full bg-admin-teal-soft text-admin-teal"
@@ -329,7 +391,17 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
               animate="visible"
               transition={{ ...SPRING, delay: 0.08 }}
             >
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                width="36"
+                height="36"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <motion.path
                   d="m5 13 4 4L19 7"
                   initial={reduced ? false : { pathLength: 0 }}
@@ -338,8 +410,13 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
                 />
               </svg>
             </motion.span>
-            <h3 className="text-[2rem] font-extrabold tracking-[-0.0625rem] max-phone:text-[1.6875rem]">You’re in!</h3>
-            <p className="max-w-85 text-[0.875rem] leading-[1.8] text-[#62687b]">Your registration was received. Join the WhatsApp community to meet your Trybe.</p>
+            <h3 className="text-[2rem] font-extrabold tracking-[-0.0625rem] max-phone:text-[1.6875rem]">
+              You’re in!
+            </h3>
+            <p className="max-w-85 text-[0.875rem] leading-[1.8] text-[#62687b]">
+              Your registration was received. Join the WhatsApp community to
+              meet your Trybe.
+            </p>
             <motion.a
               className="inline-flex items-center justify-center gap-3 rounded-[0.4375rem] border-0 bg-yellow px-6.25 py-4.75 text-[0.625rem] leading-normal font-extrabold tracking-[0.025rem] text-navy [transition:transform_0.2s,box-shadow_0.2s,background_0.2s] hover:transform-[translateY(-0.1875rem)] hover:bg-[#ffe24e] hover:shadow-[0_0.4375rem_#101c491f] active:transform-[translateY(0.0625rem)] active:shadow-none max-phone:gap-2.25 max-phone:px-3.25 max-phone:py-4.25 max-phone:text-[0.5625rem]"
               href={whatsappUrl}
@@ -348,7 +425,8 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
               whileHover={reduced ? undefined : { scale: 1.03, y: -2 }}
               whileTap={reduced ? undefined : { scale: 0.97 }}
             >
-              JOIN THE WHATSAPP GROUP <ArrowUpRight size={20} aria-hidden="true" />
+              JOIN THE WHATSAPP GROUP{" "}
+              <ArrowUpRight size={20} aria-hidden="true" />
             </motion.a>
           </motion.div>
         ) : (
@@ -371,12 +449,19 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
                 transition={{ ...SPRING, delay: 0.12 }}
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path d="m12 1 2.7 8.3L23 12l-8.3 2.7L12 23l-2.7-8.3L1 12l8.3-2.7L12 1Z" fill="currentColor" />
+                  <path
+                    d="m12 1 2.7 8.3L23 12l-8.3 2.7L12 23l-2.7-8.3L1 12l8.3-2.7L12 1Z"
+                    fill="currentColor"
+                  />
                 </svg>
               </motion.span>
               <div>
-                <h3 className="text-[1.25rem] font-extrabold tracking-[-0.0375rem] max-tablet:text-[1.0625rem] max-phone:text-[1.25rem]">{form.title}</h3>
-                <p className="mt-1 text-[0.6875rem] text-[#6c7281]">{form.subtitle}</p>
+                <h3 className="text-[1.25rem] font-extrabold tracking-[-0.0375rem] max-tablet:text-[1.0625rem] max-phone:text-[1.25rem]">
+                  {form.title}
+                </h3>
+                <p className="mt-1 text-[0.6875rem] text-[#6c7281]">
+                  {form.subtitle}
+                </p>
               </div>
               <motion.span
                 className="ml-auto rounded-sm bg-[#fff6cb] px-2.25 py-1.5 text-[0.5625rem] font-extrabold whitespace-nowrap max-tablet:hidden"
@@ -389,15 +474,38 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
               </motion.span>
             </div>
             <p hidden>
-              <label>Leave this empty <input tabIndex={-1} autoComplete="off" {...register("botField")} /></label>
+              <label>
+                Leave this empty{" "}
+                <input
+                  tabIndex={-1}
+                  autoComplete="off"
+                  {...register("botField")}
+                />
+              </label>
             </p>
-            <fieldset className="m-0 grid min-w-0 gap-5.25 border-0 p-0 max-phone:gap-5.5" disabled={isSubmitting}>
+            <fieldset
+              className="m-0 grid min-w-0 gap-5.25 border-0 p-0 max-phone:gap-5.5"
+              disabled={isSubmitting}
+            >
               <legend className="sr-only">{form.legend}</legend>
-              <p className="m-0 mb-3 text-[0.6875rem] font-semibold text-muted">* indicates a required question.</p>
-              <FieldCascade fields={form.fields} register={register} errors={errors} inView={inView} />
+              <p className="m-0 mb-3 text-[0.6875rem] font-semibold text-muted">
+                * indicates a required question.
+              </p>
+              <FieldCascade
+                fields={form.fields}
+                register={register}
+                errors={errors}
+                inView={inView}
+              />
               <div className="flex items-start gap-2.25 rounded-md bg-[#f5f8fb] p-3.25 text-[#65738b]">
-                <LockKeyhole size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
-                <p className="text-[0.625rem] leading-[1.8] text-muted max-phone:text-[0.625rem]">{form.privacyNote}</p>
+                <LockKeyhole
+                  size={16}
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0"
+                />
+                <p className="text-[0.625rem] leading-[1.8] text-muted max-phone:text-[0.625rem]">
+                  {form.privacyNote}
+                </p>
               </div>
               <div>
                 <label className="flex cursor-pointer items-start gap-2.5">
@@ -405,16 +513,27 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
                     type="checkbox"
                     className="mt-0.5 h-4 w-4 shrink-0 accent-blue"
                     aria-invalid={Boolean(errors.consent)}
-                    aria-describedby={errors.consent ? "consent-error" : undefined}
+                    aria-describedby={
+                      errors.consent ? "consent-error" : undefined
+                    }
                     {...register("consent")}
                   />
                   <span className="text-[0.625rem] leading-[1.8] text-[#62687b] max-phone:text-[0.625rem]">
-                    {form.consentLabel} <b aria-hidden="true" className="text-blue">*</b>
+                    {form.consentLabel}{" "}
+                    <b aria-hidden="true" className="text-blue">
+                      *
+                    </b>
                   </span>
                 </label>
-                <AnimatedError id="consent-error" error={errors.consent?.message} />
+                <AnimatedError
+                  id="consent-error"
+                  error={errors.consent?.message}
+                />
               </div>
-              <AnimatedError error={submitErrorMessage} className={submitError} />
+              <AnimatedError
+                error={submitErrorMessage}
+                className={submitError}
+              />
               <AnimatePresence initial={false}>
                 {showHint && (
                   <motion.p
@@ -427,7 +546,11 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
                     exit={reduced ? undefined : "hidden"}
                     transition={{ duration: 0.25, ease: EASE }}
                   >
-                    <LockKeyhole size={14} aria-hidden="true" className="flex-none" />
+                    <LockKeyhole
+                      size={14}
+                      aria-hidden="true"
+                      className="flex-none"
+                    />
                     Complete all required fields to enable registration.
                   </motion.p>
                 )}
@@ -437,8 +560,12 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
                 type="submit"
                 disabled={submitDisabled}
                 aria-describedby={showHint ? "submit-hint" : undefined}
-                whileHover={reduced || submitDisabled ? undefined : { scale: 1.03, y: -2 }}
-                whileTap={reduced || submitDisabled ? undefined : { scale: 0.97 }}
+                whileHover={
+                  reduced || submitDisabled ? undefined : { scale: 1.03, y: -2 }
+                }
+                whileTap={
+                  reduced || submitDisabled ? undefined : { scale: 0.97 }
+                }
               >
                 {isSubmitting ? (
                   <>
@@ -447,18 +574,28 @@ export function RegistrationForm({ content }: { content: SiteContent }) {
                       aria-hidden="true"
                       style={{ display: "inline-flex" }}
                       animate={reduced ? undefined : { rotate: 360 }}
-                      transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
+                      transition={{
+                        duration: 0.9,
+                        repeat: Infinity,
+                        ease: "linear",
+                      }}
                     >
                       <ArrowUpRight size={20} />
                     </motion.span>
                   </>
                 ) : (
                   <>
-                    {form.submitLabel} <ArrowUpRight size={20} aria-hidden="true" />
+                    {form.submitLabel}{" "}
+                    <ArrowUpRight size={20} aria-hidden="true" />
                   </>
                 )}
               </motion.button>
-              <p className="-mt-2.25 text-center text-[0.5625rem] leading-[1.6] text-[#697287] max-phone:text-[0.5625rem]" role="status">{form.bottomText}</p>
+              <p
+                className="-mt-2.25 text-center text-[0.5625rem] leading-[1.6] text-[#697287] max-phone:text-[0.5625rem]"
+                role="status"
+              >
+                {form.bottomText}
+              </p>
             </fieldset>
           </motion.form>
         )}

@@ -14,7 +14,14 @@ type Particle = {
   alpha: number;
 };
 
-const COLORS = ["#ffd928", "#087fc6", "#08a99f", "#1598e8", "#101c49", "#fffef9"];
+const COLORS = [
+  "#ffd928",
+  "#087fc6",
+  "#08a99f",
+  "#1598e8",
+  "#101c49",
+  "#fffef9",
+];
 
 /** Natively done instead of having to pull in an entire library... */
 export function Confetti({ active }: { active: boolean }) {
@@ -75,5 +82,11 @@ export function Confetti({ active }: { active: boolean }) {
   }, [active]);
 
   if (!active) return null;
-  return <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-3 h-full w-full" aria-hidden="true" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pointer-events-none absolute inset-0 z-3 h-full w-full"
+      aria-hidden="true"
+    />
+  );
 }

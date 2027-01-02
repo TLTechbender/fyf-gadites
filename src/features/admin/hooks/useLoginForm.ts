@@ -33,7 +33,8 @@ export function useLoginForm() {
         router.refresh();
       } catch (error) {
         if (error instanceof ApiClientError) {
-          const fieldErrors = (error.details as LoginErrorDetails | undefined)?.fieldErrors;
+          const fieldErrors = (error.details as LoginErrorDetails | undefined)
+            ?.fieldErrors;
           if (fieldErrors) {
             for (const [key, message] of Object.entries(fieldErrors)) {
               form.setError(key as keyof LoginValues, { message });
@@ -43,7 +44,9 @@ export function useLoginForm() {
       }
     },
     () => {
-      form.setError("root", { message: "Please check the highlighted fields." });
+      form.setError("root", {
+        message: "Please check the highlighted fields.",
+      });
     },
   );
 

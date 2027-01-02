@@ -3,7 +3,6 @@
 import { createContext, useContext } from "react";
 
 export type EditContextValue = {
-
   editMode: boolean;
 
   updateField: (key: string, value: unknown) => void;

@@ -7,7 +7,10 @@ import { useAdminActions } from "./useAdminActions";
 import { setAtPath } from "@/shared/lib/pathUtils";
 import { describeActionError } from "@/shared/lib/actionErrors";
 import type { ConfirmOptions } from "@/features/admin/components/ConfirmDialog";
-import type { Device, PreviewApi } from "@/features/admin/components/VisualEditor";
+import type {
+  Device,
+  PreviewApi,
+} from "@/features/admin/components/VisualEditor";
 
 type SaveStatus = "idle" | "saved";
 
@@ -43,16 +46,22 @@ export function useContentEditor() {
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [tab, setTab] = useState<"visual" | "fields">("visual");
   const [device, setDevice] = useState<Device>("desktop");
-  const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
-  const [pendingConfirm, setPendingConfirm] = useState<ConfirmOptions | null>(null);
+  const [toast, setToast] = useState<{
+    message: string;
+    undo?: () => void;
+  } | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<ConfirmOptions | null>(
+    null,
+  );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [draftError, setDraftError] = useState<string | null>(null);
   const previewApi = useRef<PreviewApi | null>(null);
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingSaveRef = useRef<{ id: string; draft: SiteContent } | null>(null);
-
+  const pendingSaveRef = useRef<{ id: string; draft: SiteContent } | null>(
+    null,
+  );
 
   useEffect(() => {
     const edition = editions.find((e) => e.id === currentEditionId);
@@ -71,7 +80,6 @@ export function useContentEditor() {
         pendingSaveRef.current = null;
       }
     };
-  
   }, [currentEditionId]);
 
   useEffect(() => {
@@ -114,9 +122,12 @@ export function useContentEditor() {
   const current = editions.find((e) => e.id === currentEditionId) ?? null;
   const liveEdition = editions.find((e) => e.isLive) ?? null;
   const hasDraftChanges = Boolean(
-    current && draft && JSON.stringify(draft) !== JSON.stringify(current.published),
+    current &&
+    draft &&
+    JSON.stringify(draft) !== JSON.stringify(current.published),
   );
-  const error = editionsQuery.error instanceof Error ? editionsQuery.error.message : null;
+  const error =
+    editionsQuery.error instanceof Error ? editionsQuery.error.message : null;
 
   const update = (path: string, value: unknown) => {
     setDraft((d) => (d ? setAtPath(d, path, value) : d));
@@ -152,7 +163,7 @@ export function useContentEditor() {
   };
 
   const handlePublish = () => {
-    if (!currentEditionId || !draft) return;
+    if (!currentEditionId || !draft || !hasDraftChanges) return;
     setPendingConfirm({
       title: `Publish ${current?.name ?? "this edition"}?`,
       message: "The live site updates immediately with this edition's draft.",
@@ -174,7 +185,9 @@ export function useContentEditor() {
   const performUnpublish = async () => {
     try {
       await unpublish();
-      setToast({ message: "Site unpublished — visitors now see the inactive page" });
+      setToast({
+        message: "Site unpublished — visitors now see the inactive page",
+      });
       setSettingsOpen(false);
     } catch (e) {
       setToast({ message: describeActionError(e, "Unpublish the site") });
@@ -185,7 +198,8 @@ export function useContentEditor() {
     if (!liveEdition) return;
     setPendingConfirm({
       title: "Unpublish the entire site?",
-      message: "Visitors will see the inactive page until you publish an edition again.",
+      message:
+        "Visitors will see the inactive page until you publish an edition again.",
       confirmLabel: "Unpublish site",
       tone: "danger",
       onConfirm: () => void performUnpublish(),
@@ -196,10 +210,15 @@ export function useContentEditor() {
     const name = newName.trim();
     if (!name || !currentEditionId) return;
     try {
-      const edition = await createEdition({ name, cloneFromId: currentEditionId });
+      const edition = await createEdition({
+        name,
+        cloneFromId: currentEditionId,
+      });
       setNewOpen(false);
       setNewName("");
-      setToast({ message: `Created ${edition.name} as a copy of ${current?.name ?? "the current edition"}` });
+      setToast({
+        message: `Created ${edition.name} as a copy of ${current?.name ?? "the current edition"}`,
+      });
     } catch (e) {
       setToast({ message: describeActionError(e, "Create edition") });
     }

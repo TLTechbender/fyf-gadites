@@ -100,7 +100,8 @@ export function FormFieldsEditor({
               key={type.value}
               type="button"
               className="inline-flex cursor-pointer items-center justify-center gap-1.75 rounded-lg border border-admin-border bg-white px-2.75 py-1.5 font-admin-body text-[0.75rem] font-bold text-admin-ink hover:border-admin-border-strong hover:bg-admin-subtle disabled:cursor-not-allowed disabled:opacity-50"
-              onClick={() => add(type.value)}>
+              onClick={() => add(type.value)}
+            >
               <Plus size={13} aria-hidden="true" /> {type.label}
             </button>
           ))}
@@ -117,10 +118,12 @@ export function FormFieldsEditor({
           return (
             <div
               className="overflow-hidden rounded-[0.625rem] border border-admin-border bg-white"
-              key={field.id}>
+              key={field.id}
+            >
               <header
                 className="flex cursor-pointer items-center gap-2 px-3 py-2.5 text-muted"
-                onClick={() => setOpen(expanded ? null : field.id)}>
+                onClick={() => setOpen(expanded ? null : field.id)}
+              >
                 {expanded ? (
                   <ChevronDown size={15} aria-hidden="true" />
                 ) : (
@@ -135,13 +138,15 @@ export function FormFieldsEditor({
                 </span>
                 <div
                   className="flex gap-0.5"
-                  onClick={(e) => e.stopPropagation()}>
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <button
                     type="button"
                     className="grid h-7.5 w-7.5 shrink-0 cursor-pointer place-items-center rounded-lg border border-transparent bg-transparent text-muted hover:bg-admin-subtle hover:text-admin-ink disabled:cursor-not-allowed disabled:opacity-40"
                     title="Move up"
                     disabled={i === 0}
-                    onClick={() => move(i, -1)}>
+                    onClick={() => move(i, -1)}
+                  >
                     <ArrowUp size={14} aria-hidden="true" />
                   </button>
                   <button
@@ -149,14 +154,16 @@ export function FormFieldsEditor({
                     className="grid h-7.5 w-7.5 shrink-0 cursor-pointer place-items-center rounded-lg border border-transparent bg-transparent text-muted hover:bg-admin-subtle hover:text-admin-ink disabled:cursor-not-allowed disabled:opacity-40"
                     title="Move down"
                     disabled={i === fields.length - 1}
-                    onClick={() => move(i, 1)}>
+                    onClick={() => move(i, 1)}
+                  >
                     <ArrowDown size={14} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     className="grid h-7.5 w-7.5 shrink-0 cursor-pointer place-items-center rounded-lg border border-transparent bg-transparent text-muted hover:bg-admin-subtle hover:text-admin-ink disabled:cursor-not-allowed disabled:opacity-40"
                     title="Delete field"
-                    onClick={() => remove(field.id)}>
+                    onClick={() => remove(field.id)}
+                  >
                     <Trash2 size={14} aria-hidden="true" />
                   </button>
                 </div>
@@ -190,11 +197,15 @@ export function FormFieldsEditor({
                         }
                       }}
                     />
-                    {labelError && !(labelDrafts[field.id] ?? field.label).trim() && (
-                      <span className="text-[0.75rem] font-normal text-admin-danger" role="alert">
-                        {labelError}
-                      </span>
-                    )}
+                    {labelError &&
+                      !(labelDrafts[field.id] ?? field.label).trim() && (
+                        <span
+                          className="text-[0.75rem] font-normal text-admin-danger"
+                          role="alert"
+                        >
+                          {labelError}
+                        </span>
+                      )}
                   </label>
                   <div className="grid grid-cols-2 gap-2.5">
                     <label className="grid gap-1.25 text-[0.78125rem] font-semibold text-admin-ink">
@@ -212,7 +223,8 @@ export function FormFieldsEditor({
                                 ? ["Option 1", "Option 2"]
                                 : field.options,
                           });
-                        }}>
+                        }}
+                      >
                         {TYPES.map((t) => (
                           <option key={t.value} value={t.value}>
                             {t.label}
@@ -229,9 +241,12 @@ export function FormFieldsEditor({
                           update(field.id, {
                             width: e.target.value as "full" | "half",
                           })
-                        }>
+                        }
+                      >
                         <option value="full">Full row</option>
-                        <option value="half">Half (side by side on desktop, stacks on mobile)</option>
+                        <option value="half">
+                          Half (side by side on desktop, stacks on mobile)
+                        </option>
                       </select>
                     </label>
                   </div>

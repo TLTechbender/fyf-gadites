@@ -1,6 +1,9 @@
 import { AppError, appResponse, catchAsync } from "@/shared/lib/apiUtilsServer";
 import { store } from "@/shared/lib/supabaseStore";
-import { buildRegistrationSchema, formErrors } from "@/features/landing/lib/registrationFormSchema";
+import {
+  buildRegistrationSchema,
+  formErrors,
+} from "@/features/landing/lib/registrationFormSchema";
 
 const hits = new Map<string, number[]>();
 
@@ -19,7 +22,11 @@ export const POST = catchAsync(async (request) => {
     request.headers.get("x-real-ip") ??
     "unknown";
   if (rateLimited(ip)) {
-    throw new AppError(429, "RATE_LIMITED", "Too many attempts. Please wait a minute and try again.");
+    throw new AppError(
+      429,
+      "RATE_LIMITED",
+      "Too many attempts. Please wait a minute and try again.",
+    );
   }
 
   let body: unknown;
@@ -30,13 +37,21 @@ export const POST = catchAsync(async (request) => {
   }
 
   const edition = await store.getLiveEdition();
-  if (!edition) throw new AppError(500, "INTERNAL", "No live edition is configured.");
+  if (!edition)
+    throw new AppError(500, "INTERNAL", "No live edition is configured.");
 
-  const parsed = buildRegistrationSchema(edition.published.registration.form.fields).safeParse(body);
+  const parsed = buildRegistrationSchema(
+    edition.published.registration.form.fields,
+  ).safeParse(body);
   if (!parsed.success) {
-    throw new AppError(422, "VALIDATION", "Please check the highlighted fields.", {
-      fieldErrors: formErrors(parsed.error),
-    });
+    throw new AppError(
+      422,
+      "VALIDATION",
+      "Please check the highlighted fields.",
+      {
+        fieldErrors: formErrors(parsed.error),
+      },
+    );
   }
   const data = parsed.data as Record<string, string | boolean>;
 

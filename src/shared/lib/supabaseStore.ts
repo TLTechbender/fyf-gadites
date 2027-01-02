@@ -1,4 +1,9 @@
-import { siteContentSchema, type EventEdition, type Registration, type SiteContent } from "@/shared/content/siteContentSchema";
+import {
+  siteContentSchema,
+  type EventEdition,
+  type Registration,
+  type SiteContent,
+} from "@/shared/content/siteContentSchema";
 import { slugify } from "@/shared/lib/contentUtils";
 import { createAdminSupabase } from "./supabaseClients";
 import type { Tables } from "./database.types";
@@ -21,8 +26,10 @@ function mapEvent(row: EventRow): EventEdition {
 }
 
 export type CreateEditionInput = { name: string; cloneFromId?: string };
-export type RegistrationInput = { consent: boolean; answers: Record<string, string | boolean> };
-
+export type RegistrationInput = {
+  consent: boolean;
+  answers: Record<string, string | boolean>;
+};
 
 export const store = {
   async listEditions(): Promise<EventEdition[]> {
@@ -37,7 +44,11 @@ export const store = {
 
   async getEdition(id: string): Promise<EventEdition | null> {
     const db = createAdminSupabase();
-    const { data, error } = await db.from("events").select("*").eq("id", id).maybeSingle();
+    const { data, error } = await db
+      .from("events")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
     if (error) throw new Error(error.message);
     return data ? mapEvent(data as EventRow) : null;
   },
@@ -135,7 +146,10 @@ export const store = {
     return mapEvent(data as EventRow);
   },
 
-  async addRegistration(eventId: string | null, input: RegistrationInput): Promise<void> {
+  async addRegistration(
+    eventId: string | null,
+    input: RegistrationInput,
+  ): Promise<void> {
     const db = createAdminSupabase();
     let resolved = eventId;
     if (!resolved) {

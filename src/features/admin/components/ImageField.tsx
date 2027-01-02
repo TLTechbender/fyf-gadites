@@ -4,7 +4,10 @@ import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import type { ImageRef } from "@/shared/content/siteContentSchema";
 import { useUploadImage } from "@/features/admin/hooks/useAdminActions";
-import { describeActionError, isRetryableError } from "@/shared/lib/actionErrors";
+import {
+  describeActionError,
+  isRetryableError,
+} from "@/shared/lib/actionErrors";
 import { MAX_IMAGE_LABEL } from "@/shared/lib/uploadLimits";
 import { UploadError } from "./UploadError";
 
@@ -30,10 +33,24 @@ export function ImageField({
       .mutateAsync({
         file,
         onOptimistic: (preview) =>
-          onChange({ ...original, url: preview.url, path: "", width: preview.width, height: preview.height }),
+          onChange({
+            ...original,
+            url: preview.url,
+            path: "",
+            width: preview.width,
+            height: preview.height,
+          }),
         onRollback: () => onChange(original),
       })
-      .then((data) => onChange({ ...original, url: data.url, path: data.path, width: data.width, height: data.height }))
+      .then((data) =>
+        onChange({
+          ...original,
+          url: data.url,
+          path: data.path,
+          width: data.width,
+          height: data.height,
+        }),
+      )
       .catch((e) => {
         setFailedFile(file);
         setError(describeActionError(e, "Upload image"));
@@ -42,14 +59,21 @@ export function ImageField({
 
   return (
     <div className="grid gap-2 rounded-[0.625rem] border border-dashed border-admin-border-strong p-3">
-      <span className="mb-1.5 block text-[0.78125rem] font-semibold">{label}</span>
+      <span className="mb-1.5 block text-[0.78125rem] font-semibold">
+        {label}
+      </span>
       <div className="flex items-center gap-3">
         <span className="grid h-15 w-19 shrink-0 place-items-center overflow-hidden rounded-[0.4375rem] border border-admin-border bg-admin-subtle">
-          <img src={image.url} alt="" className="max-h-full max-w-full object-contain" />
+          <img
+            src={image.url}
+            alt=""
+            className="max-h-full max-w-full object-contain"
+          />
         </span>
         <div className="grid justify-items-start gap-1.5">
           <span className="text-[0.75rem] text-muted">
-            {image.width} × {image.height}px{image.path ? " · uploaded" : " · placeholder"}
+            {image.width} × {image.height}px
+            {image.path ? " · uploaded" : " · placeholder"}
           </span>
           <button
             type="button"
@@ -57,9 +81,12 @@ export function ImageField({
             onClick={() => fileRef.current?.click()}
             disabled={upload.isPending}
           >
-            <Upload size={13} aria-hidden="true" /> {upload.isPending ? "Uploading…" : "Replace"}
+            <Upload size={13} aria-hidden="true" />{" "}
+            {upload.isPending ? "Uploading…" : "Replace"}
           </button>
-          <span className="text-[0.6875rem] text-muted">JPEG, PNG, WebP or SVG · max {MAX_IMAGE_LABEL}</span>
+          <span className="text-[0.6875rem] text-muted">
+            JPEG, PNG, WebP or SVG · max {MAX_IMAGE_LABEL}
+          </span>
         </div>
       </div>
       {error && (

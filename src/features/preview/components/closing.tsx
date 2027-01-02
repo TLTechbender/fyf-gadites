@@ -65,7 +65,10 @@ export function Footer({ content }: { content: SiteContent }) {
       >
         <EditableText fieldKey="footer.brandMain" value={footer.brandMain} />
         <span className="ml-1.75 inline-block rounded-sm bg-yellow px-1.5 py-1 align-middle text-[0.75rem] tracking-[-0.03125rem] transform-[rotate(-9deg)] max-phone:ml-1 max-phone:text-[0.625rem]">
-          <EditableText fieldKey="footer.brandEdition" value={footer.brandEdition} />
+          <EditableText
+            fieldKey="footer.brandEdition"
+            value={footer.brandEdition}
+          />
         </span>
       </a>
       <p className="mr-auto ml-3.75 text-[0.625rem] leading-[1.9] text-[#535e75] max-tablet:ml-0 max-phone:m-0 max-phone:text-[0.5625rem]">
@@ -83,7 +86,10 @@ export function Footer({ content }: { content: SiteContent }) {
         className="text-[0.625rem] font-semibold max-phone:ml-auto max-phone:text-[0.5625rem]"
         href="#home"
       >
-        <EditableText fieldKey="footer.backToTopLabel" value={footer.backToTopLabel} />
+        <EditableText
+          fieldKey="footer.backToTopLabel"
+          value={footer.backToTopLabel}
+        />
       </a>
     </footer>
   );

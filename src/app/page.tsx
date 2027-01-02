@@ -3,8 +3,6 @@ import { PublicLandingPage } from "@/features/landing/components/PublicLandingPa
 import { SiteInactive } from "@/features/landing/components/SiteInactive";
 import { store } from "@/shared/lib/supabaseStore";
 
-
-
 export const revalidate = 3600;
 
 const inactiveMetadata: Metadata = {
@@ -52,9 +50,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const content = await getLiveContent();
   if (!content) return <SiteInactive />;
-  return (
- 
-      <PublicLandingPage content={content} />
-
-  );
+  return <PublicLandingPage content={content} />;
 }

@@ -36,7 +36,9 @@ export function buildRegistrationSchema(fields: FormFieldDef[]) {
     if (field.id === "consent" || field.id === "botField") continue;
     shape[field.id] = fieldValidator(field);
   }
-  shape.consent = z.boolean().refine((v) => v === true, "Please agree before submitting.");
+  shape.consent = z
+    .boolean()
+    .refine((v) => v === true, "Please agree before submitting.");
   shape.botField = z.string();
   return z.object(shape) as z.ZodType<DynamicFormValues, DynamicFormValues>;
 }

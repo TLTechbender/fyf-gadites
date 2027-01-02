@@ -2,7 +2,12 @@
 
 import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { EASE, slideFromLeft, slideFromRight, stickerPop } from "../lib/motionVariants";
+import {
+  EASE,
+  slideFromLeft,
+  slideFromRight,
+  stickerPop,
+} from "../lib/motionVariants";
 import { useRevealInView } from "../hooks/useRevealInView";
 
 /**
@@ -25,7 +30,13 @@ export function HeroCopyMotion({ children }: { children: ReactNode }) {
   );
 }
 
-export function HeroArtMotion({ children, delay = 0.08 }: { children: ReactNode; delay?: number }) {
+export function HeroArtMotion({
+  children,
+  delay = 0.08,
+}: {
+  children: ReactNode;
+  delay?: number;
+}) {
   const reduced = useReducedMotion();
   const { ref, inView } = useRevealInView<HTMLDivElement>(0.15);
   return (
@@ -42,7 +53,13 @@ export function HeroArtMotion({ children, delay = 0.08 }: { children: ReactNode;
 }
 
 /** Subtle secondary motion for the hero sticker, also reversible. */
-export function HeroAccentMotion({ children, delay = 0.22 }: { children: ReactNode; delay?: number }) {
+export function HeroAccentMotion({
+  children,
+  delay = 0.22,
+}: {
+  children: ReactNode;
+  delay?: number;
+}) {
   const reduced = useReducedMotion();
   const { ref, inView } = useRevealInView<HTMLDivElement>(0);
   return (

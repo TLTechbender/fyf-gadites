@@ -1,4 +1,6 @@
-export function cx(...classes: Array<string | false | null | undefined>): string {
+export function cx(
+  ...classes: Array<string | false | null | undefined>
+): string {
   return classes.filter(Boolean).join(" ");
 }
 
@@ -14,7 +16,8 @@ export function setAtPath<T>(obj: T, path: string, value: unknown): T {
   const parts = path.split(".");
   const clone = (node: unknown): unknown => {
     if (Array.isArray(node)) return [...node];
-    if (node && typeof node === "object") return { ...(node as Record<string, unknown>) };
+    if (node && typeof node === "object")
+      return { ...(node as Record<string, unknown>) };
     return node;
   };
   const root = clone(obj);
@@ -22,11 +25,15 @@ export function setAtPath<T>(obj: T, path: string, value: unknown): T {
   for (let i = 0; i < parts.length - 1; i++) {
     const part = parts[i];
     const key = Array.isArray(cursor) ? Number(part) : part;
-    const next = clone((cursor as Record<string | number, unknown>)[key as string]);
+    const next = clone(
+      (cursor as Record<string | number, unknown>)[key as string],
+    );
     (cursor as Record<string | number, unknown>)[key as string] = next;
     cursor = next as Record<string, unknown> | unknown[];
   }
   const last = parts[parts.length - 1];
-  (cursor as Record<string | number, unknown>)[Array.isArray(cursor) ? Number(last) : last] = value;
+  (cursor as Record<string | number, unknown>)[
+    Array.isArray(cursor) ? Number(last) : last
+  ] = value;
   return root as T;
 }

@@ -14,7 +14,10 @@
     "db:reset": "npx supabase db reset",
     "env:local": "node scripts/local-env.mjs",
     "dev:local": "node scripts/local-env.mjs && next dev",
-    "db:types": "supabase gen types typescript --local > src/shared/lib/database.types.ts"
+    "db:types": "supabase gen types typescript --local > src/shared/lib/database.types.ts",
+    "seed:edition": "node --experimental-strip-types --env-file=.env.local scripts/seed-edition.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "license": "UNLICENSED",
   "private": "true",
@@ -39,6 +42,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
     "typescript": "^7.1.2"
   }
 }

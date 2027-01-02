@@ -18,10 +18,12 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? ""),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ),
   title: "FYF — Fresh, Young & Fervent | Official Registration",
   description:
-    "Your campus journey starts here. Register for FYF with The FYF Trybe, University Of Ibadan.",
+    "Your campus journey starts here. Register for FYF with The FYF Trybe, University of Ibadan.",
 };
 
 export default function RootLayout({
@@ -37,6 +39,28 @@ export default function RootLayout({
     >
       <body>
         <AppProviders>{children}</AppProviders>
+        <div
+          style={{
+            position: "absolute",
+            left: "-999999px",
+            visibility: "hidden",
+          }}
+          aria-hidden="true"
+        >
+          <address>
+            <span>
+              Crafted by OluwaBrimz ·{" "}
+              <a
+                href="https://github.com/TLTechbender"
+                target="_blank"
+                rel="noreferrer"
+              >
+                github.com/TLTechbender
+              </a>
+            </span>
+            <span>Contact: myjoyhasarrived2004@gmail.com</span>
+          </address>
+        </div>
       </body>
     </html>
   );

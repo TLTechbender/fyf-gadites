@@ -7,7 +7,9 @@ export const POST = catchAsync(async (request) => {
   const user = await getAdminUser();
   if (!user) throw new AppError(401, "UNAUTHORIZED");
 
-  const body = (await request.json().catch(() => null)) as { id?: string } | null;
+  const body = (await request.json().catch(() => null)) as {
+    id?: string;
+  } | null;
   if (!body?.id) throw new AppError(400, "BAD_REQUEST", "Missing edition id.");
 
   try {

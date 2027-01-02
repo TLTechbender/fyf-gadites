@@ -1,231 +1,303 @@
-# FYF 4.0 — Gadites UI
+# FYF — Registration Site & Inline Content Editor
 
+A single-page registration site for **The FYF Trybe (Gadites), University of Ibadan**, paired with a custom admin for editing content directly on the rendered page and managing registrations.
 
-
-My guy Adekuoroye texted me like "Hey bro, what's good, can you get back in the kitchen?". I asked
-what was on the menu, he pointed me at the FYF registration site, and the brief
-was simple to say and annoying to do:
-
-- clone it down to the last pixel,
-- swap the text and the pictures, finna send you the content later
+The project is built around one constraint: **content is editable, layout is locked**. Non-developers can update copy, images, SEO metadata, and registration questions without touching code or breaking the design.
 
 ---
 
-## The problem I was actually solving
+## Background
 
-In my mind, I was like Hell no, ain't know way I'm editing text, been there done that, so the go to move was to use a CMS, but the CMS wasn't the hard part. The **handoff** was.
+The project was commissioned by **Adekuoroye**, who provided the design reference and brief: reproduce the original page faithfully while making its copy and imagery independently maintainable.
 
-From experience, clients don't enjoy Sanity's dark UI. They don't want to learn a
-platform, remember to hit save, or toggle between a studio and the actual site
-just to change one line of copy. They think in terms of *"the thing on the
-screen"*, not documents, schemas and publishing workflows. Give them a CMS and
-they either don't use it, or they call you to help dem do the thing you didnt
-want to do in the first place.
+The client for this project is a first-class Engineering graduate, so a Markdown-based content workflow with Git edits would have been workable. However, an inline editing model was a significantly better experience for day-to-day content changes.
 
-So the constraint became:
+**Sanity** was evaluated as a conventional CMS option. Past client work had shown two recurring friction points:
 
-> **Content is king. Layout is locked.**
+- clients often do not want to work inside a separate Studio UI, and
+- per-field titles and document structures are difficult to map back to what is actually on screen.
 
-They can change every word and every picture. They cannot break the design.
-Those are different problems, and I treated them separately.
+Clients think in terms of the rendered page — the headline, the image, the paragraph — not documents, schemas, and publishing workflows.
 
-And real talk: being a frontend guy has humbled me. I've been on the other side
-of handoff — the client sending "can you add this picture", "tweak this text",
-"add one more field" long after the site went live. I hate seeing them after
-handoff. So this is deliberate overengineering: not because it's cool, but so
-after this ships, they're happy and I don't get the 11pm messages. Every editable
-surface here is a boundary I drew once, in code, instead of answering tickets
-forever.
+That insight came from **Mr Ola ([@Lambdola](https://github.com/Lambdola))**, Whose whatsapp status on a fateful day the final direction: edit the page in place, backed by Supabase, with the preview and the live site rendered from the same components. The result is a small visual editor where text is double-clicked, images are clicked and replaced, and edits are autosaved as a draft until explicitly published.
 
-## Not rebuilding Squarespace/Wordpress 
+---
 
-This is deliberately **not** a page builder. No drag-and-drop, no adding
-sections, no reordering cards, no rich-text toolbar.
+## Design Principle: Content Editable, Layout Locked
 
-What is fixed: section order, typography, spacing, icons and responsive
-behaviour. What is editable: every text node (with selection-based colour or a
-fixed highlight), every image, SEO metadata, favicon, ticker items, gallery
-posters, the registration form's questions and ordering, and the WhatsApp
-redirect after submission.
+This is intentionally **not** a page builder. The layout is fixed in only a few controlled ways.
 
-Why so strict? Because Adekuoroye asked for a faithful clone of a design that
-already works. If we let someone paste 400 words into a headline, the clone is
-dead. Inline text allows only colour or one fixed highlight mark — no font size,
-no bold/italic freedom, no pasted HTML. That's not a limitation for the sake of
-it; it's the thing protecting the pixel parity.
+### Editable
 
-## Why Next.js, when I'd have loved a React SPA
+- Every text node on the page, with constrained inline formatting (colour ranges in the hero and ticker, and a fixed blue/highlight treatment for the registration heading).
+- Images, including alt text, upload/replace, gallery poster add/remove, and ticker item add/remove.
+- SEO metadata (title, description, Open Graph title/description/image, favicon).
+- Registration form questions — add, remove, reorder, labels, placeholders, hints, options, required flags, and field width.
+- The WhatsApp community redirect URL used after successful registration.
 
-A React SPA would have been the fun, simple answer. Vite, React Router, one
-bundle, ship it. But two things made me pick Next.js:
+### Fixed or hardcoded
 
-1. **SEO is a first-class requirement here.** The client edits meta title,
-   description, og:image and twitter card, and those changes need to be visible
-   to crawlers — not injected after hydration. Server-rendered metadata plus
-   `revalidatePath("/")` on publish means what they publish is what Google sees.
-2. **Supabase has a client SDK, true — but I didn't want the browser owning
-   writes.** Registration intake, draft saves, image uploads and publishing all
-   go through server routes where I can validate with Zod, check the honeypot,
-   rate-limit, and use the service-role key safely. The browser gets a typed
-   `apiFetch` and nothing more. That's the "sexiness with Supabase sha" — real
-   auth, RLS, and a clean boundary, not just a hosted database.
+- Section order, typography, spacing, icons, and responsive behaviour.
+- No drag-and-drop section building, no arbitrary CSS or layout overrides, and no free-form HTML/rich-text toolbar.
+- Consent copy and the honeypot (bot-trap) field are hardcoded and not editable.
 
-Would I still pick it? Yes. Would I change parts of it? Also yes — see below.
+The strictness is deliberate. Headlines allow only colour/highlight control, not font-size or pasted HTML, because the reference design depends on pixel-level parity. Unrestricted editing would let a well-intentioned content edit break the layout, and would put the maintenance burden back on the developer.
 
-## The stack *(subject to change sha)*
+### Additions compared with the reference site
 
-| Piece | Choice | Why |
-|---|---|---|
-| Framework | Next.js (App Router), TypeScript | SSR metadata, route handlers, on-demand revalidation |
-| UI | React + Lucide icons | Same icon language as the original site |
-| Backend | Supabase — Postgres, Auth, Storage | One vendor for content, people and images |
-| Data model | `events`, `registrations`, `admin_users` | Multi-edition from day one |
-| Content | `published` + `draft` JSONB per edition | Safe editing, explicit publish |
-| Validation | Zod + React Hook Form | Shared schema across routes, content and form |
-| Client data | TanStack Query | Caching, retries, one hook per operation |
-| Styling | Original compiled Tailwind v4.3.3 CSS, pruned | Pixel parity first, then trimmed 69 KB → 25 KB |
-| Hosting | Vercel; Supabase for data | Env vars keep dev and prod separate |
+- **Motion:** reversible `framer-motion` animations (entrances, parallax, sequential ticker pulse, and a subtle hero sparkle) make the page feel more alive. All motion respects `useReducedMotion()`, and no CSS keyframes are used.
+- **Link behaviour:** links for the poster gallery open in the same tab by default rather than forcing new tabs.
+- **Responsive handling:** the public site is fully responsive. Visual editing is desktop-first; on small screens the editor shows a larger-screen prompt while Fields mode, Submissions, and publishing remain usable.
+- **Image optimisation:** a hosted image pipeline (as Sanity would provide) was not used, so raster uploads are converted to **WebP client-side** before upload, with SVG passed through unchanged. A **1.5 MB hard cap** is shared between the UI and `/api/upload` and validated before any request is sent. The cap is intentional: this is a landing page, and heavy images would degrade load performance and layout stability.
 
-Local Supabase CLI is set up (lean stack + migrations + generated `.env.local`).
+---
 
-## How it fits together
+## Architecture
 
-One component renders both the public site and the admin preview:
+### Stack
 
-```
-<LandingPage content={...} />
-   ├── /                        → published content, server-rendered SEO
-   └── /preview  (iframe)       → draft content, edit handles switched on
+| Layer       | Choice                                        | Notes                                                      |
+| ----------- | --------------------------------------------- | ---------------------------------------------------------- |
+| Framework   | Next.js 16 (App Router), React 19, TypeScript | Server-rendered metadata, route handlers, revalidation     |
+| Styling     | Tailwind CSS v4.3.5                           | Theme tokens in `src/app/globals.css`; no legacy CSS files |
+| Motion      | framer-motion                                 | Reversible, reduced-motion aware, no CSS keyframes         |
+| Backend     | Supabase — Postgres, Auth, Storage            | Content, admin auth, and uploaded images in one service    |
+| Client data | TanStack Query v5                             | Query cache, mutations, optimistic updates                 |
+| Validation  | Zod v4 + React Hook Form                      | Shared schemas for API routes, content, and forms          |
+| Tooling     | Prettier 3 defaults, Zed format-on-save       | Repo-wide formatting with `.prettierignore` and `.zed/`    |
+| Hosting     | Vercel + Supabase                             | Environment-specific configuration in `.env.local`/Vercel  |
+
+### Rendering and editing model
+
+The public page and the admin preview share the same presentation components:
+
+```text
+/              -> published content, server-rendered with SEO metadata
+/preview       -> draft content rendered in an iframe for admin Visual mode
+/admin/*       -> login, content editor, submissions
+/api/*         -> server route handlers (content, uploads, registrations, auth)
 ```
 
-- **Visual mode:** the preview *is* the page. Double-click a text block to edit
-  in place; select a portion and use the floating toolbar to colour it (hero,
-  ticker) or apply the fixed blue + highlight decoration (registration heading).
-  Click an image for an Upload / Replace card, delete or add gallery posters,
-  add/remove ticker items, and open **Site settings** or **Form fields**. Edits
-  travel back over `postMessage`, autosave to `events.draft`, and never touch the
-  live site.
-- **Fields mode:** a grouped, searchable list of every value — including the
-  ones with no on-page surface (SEO, favicon, WhatsApp URL). The Form fields
-  builder is shared with Visual mode, so both agree.
-- **Dynamic form, zero migrations:** the 11 core questions map to real columns
-  in `registrations`; any question the client adds lives in one `answers jsonb`
-  column keyed by a stable field id. Adding a question after registrations exist
-  requires no `ALTER TABLE` and no backfill — earlier rows simply show `—`.
-  Validation is generated from the field list on both client and server.
-- **Publish:** copies draft → published, flips `is_live`, revalidates `/`.
-- **Editions:** "New edition" clones the current one; FYF 5.0 can be prepared
-  while FYF 4.0 stays live, and old registrations remain tagged to their event.
-- **Submissions:** filter by edition, search, detail drawer (core + custom
-  answers), CSV export merging core columns and custom answers.
-- **Gallery:** clicking a poster opens a themed lightbox with Download (via an
-  allowlisted server proxy so cross-origin Supabase Storage works), Open in new
-  tab, and prev/next arrows.
-- **API hygiene:** every route is wrapped in `catchAsync`, throws `AppError`, and
-  returns `{ success, data }` or `{ success: false, error }`. The client unwraps
-  the same types via `apiFetch`. One envelope, everywhere.
+- **Visual mode:** the preview iframe is the page. Double-click text to edit in place, select ranges to apply permitted colour/highlight formatting, click images for the upload/replace card, and manage ticker items, gallery posters, and form fields. Edits cross the iframe boundary through a typed `previewBridge` over `postMessage`.
+- **Fields mode:** a grouped, searchable view of every content value, including values with no direct on-page surface (SEO, favicon, WhatsApp URL).
+- **Autosave and optimistic updates:** draft edits are debounced (900 ms) and saved through TanStack Query mutations with optimistic cache updates, request cancellation, rollback on failure, and inline retry. Draft state is stored in `events.draft` and never touches the live site until published.
+- **Publishing:** copying `draft` to `published` updates the live site immediately and revalidates `/`. Revert restores the previously published content as the draft with a short Undo window. Site-wide unpublish shows the inactive page until an edition is published again.
+- **Editions:** creating a new edition clones the current one, allowing the next FYF edition to be prepared while the current one stays live. Registrations remain linked to their edition.
 
-Pixel parity wasn't eyeballed: I reused the original stylesheet and compared
-computed styles element by element against the live site — 29 selectors, ~20
-properties each, zero mismatches.
+### State management note
 
-## What I deliberately did *not* build
+TanStack Query is arguably more overkill than a static landing page strictly requires. It is used consistently across the app because it avoids ad-hoc `useEffect` state synchronisation and keeps server cache invalidation, optimistic mutations, and error handling uniform between the public page and the admin.
 
-- No page builder, no drag-and-drop, no rich-text toolbar.
-- No multiple admin roles — seeded admins, one job.
-- No adding/removing sections, no arbitrary layout or CSS overrides.
-- No inline editing on phones: Visual mode shows a friendly "find a bigger
-  screen" overlay; Fields, Submissions and Publish still work on mobile. The
-  public site itself is fully responsive.
+### Data model
 
-## Inspiration
+- **`events`** stores one row per edition with `slug`, `name`, `is_live`, `published` (JSONB), and `draft` (JSONB). Both content columns are validated against the shared `siteContentSchema` and normalised before parsing. **At least one seeded edition is required before the site or admin can render.**
+- **`registrations`** stores only `event_id`, `answers` (JSONB keyed by stable field IDs), `consent`, `bot_field`, and `submitted_at`. There are no per-question columns, so adding, removing, or reordering form questions requires no database migration. Older submissions simply show empty/`—` values for fields added later.
+- **`admin_users`** is an allowlist linked to Supabase Auth users. Admin authentication is intentionally minimal: a single role with password sign-in and server-side session checks.
 
-This direction was heavily inspired by **[@Lambdola](https://github.com/Lambdola)**
-— from one very lit WhatsApp status. The idea that stuck was: don't make the
-client stress and as a consequence stress you more: make the tool feel like the thing they're already looking
-at. Double-click the page, type, click an image, upload. No mental translation.
+The Supabase clients use generated database types (`src/shared/lib/database.types.ts`), bridged to the application's JSONB schema types with a runtime deep-merge/schema parse boundary.
 
+### Submissions table
 
-## Setup with Supabase
+The submissions table is dynamic: columns are derived from published form definitions plus any answer keys observed in historical submissions. The table previews the first four question columns with Edition and Submitted, while the detail drawer shows every answer (including custom fields), consent, and submission time. Search, edition filtering (including debounced `?q=` URL state), and CSV export merge current field labels with stored answers.
 
-Supabase is required — there is no local file-store or demo login.
+This is intentionally flexible, though it has a trade-off: the visible column set can shift between editions, so the table can look unconventional when questions change over time.
 
-### Local development (recommended)
+### API and security
+
+- Admin routes are protected by Supabase Auth sessions and an `admin_users` allowlist check on the server.
+- Registration intake, draft saves, publishing, uploads, and submissions all go through server route handlers that validate input with Zod. The Supabase service-role key is used only on the server and never exposed to the browser.
+- Registration includes a honeypot field to deter basic bot submissions.
+- Image uploads enforce the shared 1.5 MB limit, accepted MIME types, and WebP conversion client-side before the request.
+
+---
+
+## Tradeoffs and Limitations
+
+### UI and editor
+
+- **Locked layout:** the editor only permits changes on defined surfaces. It cannot restructure sections or invent new layouts. This preserves visual fidelity and prevents broken aspect ratios, at the cost of flexibility.
+- **Minimal admin authentication:** single-role Supabase Auth with an allowlist. There is no role-based access control, granular permissions, audit log, or multi-user collaborative editing.
+- **Desktop-first visual editing:** the visual iframe editor is not intended for small screens. The public site remains fully responsive, and text fields, submissions, and publishing are usable on mobile.
+
+### Data
+
+- **Seeding is mandatory:** JSONB content is not hardcoded in the app. If `events` is empty, pages cannot render. `npm run seed:edition` populates the starter edition; `--force` overwrites the existing `published` and `draft` content.
+- **No migrations for form changes:** dynamic fields are a deliberate feature, but historical rows can show blanks or `—` for fields that did not exist when they were submitted.
+- **JSONB validation:** content is only as safe as the schema boundary. Every read and write is parsed through the shared Zod schema; malformed data fails validation rather than silently rendering.
+- **Dynamic submissions table:** derived columns are flexible but less conventional than a fixed table schema.
+
+### Platform
+
+- **Vendor coupling:** the app leans heavily on Next.js and Vercel — server components, route handlers, `revalidatePath`, metadata, and hosting conventions. Moving away from Vercel would require replacing those boundaries and deployment configuration.
+- **TanStack Start consideration:** TanStack Start was considered because it would reduce vendor lock-in. Next.js was chosen because its server-side model was more familiar and the delivery timeline favoured shipping quickly. TanStack Start would have meant spending additional time learning server-side patterns for a single landing/registration page.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (a recent version that supports the scripts used here, including `--experimental-strip-types` for the seeder)
+- Docker (for local Supabase)
+- Supabase CLI (invoked via `npx`, no global install required)
+- Python 3 with Pillow, only for regenerating placeholder artwork
+
+### Local development
 
 ```bash
 npm install
-npm run db:start        # starts lean local Supabase (Postgres, Auth, Storage)
+npm run db:start        # starts local Supabase (Postgres, Auth, Storage)
 npm run db:reset        # applies supabase/migrations/
 npm run env:local       # writes .env.local from `supabase status -o json`
-npm run setup           # seeds the admin user in local GoTrue
+npm run setup           # creates admin auth user + links admin_users + storage bucket
+npm run seed:edition    # seeds the starter FYF 4.0 edition (required)
 npm run dev
 ```
 
-Sign in at http://localhost:3000/admin with `admin@fyf.local` / `fyf-local-admin`
-(or the `ADMIN_EMAIL` / `ADMIN_PASSWORD` you set before `npm run setup`).
+Sign in at <http://localhost:3000/admin/login> with `admin@fyf.local` / `fyf-local-admin` by default, or with the `ADMIN_EMAIL` / `ADMIN_PASSWORD` values present when `npm run env:local` or `npm run setup` ran.
 
-### Cloud / production project
+Local development is intentionally isolated: `.env.local` points at the local Supabase stack (`http://127.0.0.1:54321`) and is gitignored. Do not replace it with production credentials for local dev unless you intend local work to modify production data.
 
-1. Create a project at https://supabase.com/dashboard.
-2. Run `supabase/schema.sql` in the SQL editor (events, registrations,
-   admin_users, RLS, triggers, and the `site-assets` storage bucket).
-3. Copy `.env.example` to `.env.local` and fill in the Supabase URL, anon key,
-   service-role key, and the admin email/password you want to seed.
-4. Run `npm run setup` to create the admin user and link it.
-5. `npm run dev` and sign in at `/admin/login` with your seeded credentials.
+### Cloud / production Supabase
 
-The first request seeds the FYF 4.0 edition with the bundled content.
+For a fresh Supabase project:
+
+1. Create the project at <https://supabase.com/dashboard>.
+2. In the SQL Editor, run `supabase/schema.sql` once to create the tables, RLS policies, triggers, and the `site-assets` storage bucket. Do not also replay the local migration history on the same fresh project.
+3. Configure Auth URL settings for your deployed site and local development origins.
+4. Create the admin user and seed the first edition from your terminal using the production Supabase URL and service-role key (see below).
+5. Configure the same variables in Vercel and deploy.
+
+### Running production setup commands from the terminal
+
+The one-time `setup` and `seed:edition` scripts read environment variables. Locally they read `.env.local`. To target a production Supabase project **without modifying `.env.local`**, pass the variables inline before the command. Inline variables exist only for that single process:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co \
+  SUPABASE_SERVICE_ROLE_KEY=<service-role-key> \
+  ADMIN_EMAIL=admin@example.com \
+  ADMIN_PASSWORD=<strong-password> \
+  npm run setup
+```
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co \
+  SUPABASE_SERVICE_ROLE_KEY=<service-role-key> \
+  npm run seed:edition
+```
+
+If copying as a single line is easier in your shell, the same commands work without line continuations:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<service-role-key> ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=<strong-password> npm run setup
+```
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<service-role-key> npm run seed:edition
+```
+
+Useful seeder flags:
+
+```bash
+npm run seed:edition -- --force                      # overwrite published/draft on existing slug
+npm run seed:edition -- --slug=fyf-5-1 --name="FYF 5.1" --inactive
+npm run seed:edition -- --from=./content.json        # seed from validated JSON
+```
+
+The seeder validates content against `siteContentSchema` before writing. It exits without overwriting an existing slug unless `--force` is supplied.
+
+> Use a rotated service-role/secret key if one has ever been exposed, and keep it server-only. It must never be prefixed with `NEXT_PUBLIC_`.
 
 ### Environment variables
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Auth (sign-in) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only writes; never expose |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seeded admin, used by `npm run setup` |
-| `NEXT_PUBLIC_SITE_URL` | Canonical site URL |
+| Variable                         | Purpose                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`       | Supabase project URL                                                                |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Supabase publishable/anon key (browser-safe auth)                                   |
+| `SUPABASE_SERVICE_ROLE_KEY`      | Server-only writes; required by `setup`, `seed:edition`, APIs                       |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Credentials seeded by `npm run setup` (not needed by the app)                       |
+| `NEXT_PUBLIC_SITE_URL`           | Canonical URL for metadata, sitemap, and robots (fallback: `http://localhost:3000`) |
 
-### Scripts
+For Vercel production, set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable key), `SUPABASE_SERVICE_ROLE_KEY` (rotated secret), and `NEXT_PUBLIC_SITE_URL` on the project. Vercel does not read `.env.local`.
 
-| Script | Does |
-| --- | --- |
-| `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run setup` | Creates the admin auth user + links `admin_users` (needs `.env`) |
-| `npm run placeholders` | Regenerates the placeholder artwork |
+### Placeholder images
 
-## Placeholder images
-
-All artwork is a generated placeholder at the original dimensions:
+All initial artwork is generated locally at the reference site's dimensions, so development does not depend on manually downloading images:
 
 ```bash
 npm run placeholders
 ```
 
-## Deployment (Vercel)
+This runs `scripts/generate-placeholders.py` and writes placeholder assets to `public/assets/`. Replace them from the admin when final artwork is available.
 
-1. Push the repo and import it in Vercel.
-2. Add the environment variables from the table above.
-3. Deploy. `revalidatePath("/")` runs on publish, so content changes appear
-   immediately.
+---
 
-## Project structure
+## Scripts
 
-```
+| Script                 | What it does                                                          |
+| ---------------------- | --------------------------------------------------------------------- |
+| `npm run dev`          | Start the Next.js development server                                  |
+| `npm run build`        | Production build                                                      |
+| `npm run start`        | Serve the production build locally                                    |
+| `npm run typecheck`    | Run `tsc --noEmit`                                                    |
+| `npm run format`       | Format the repository with Prettier defaults                          |
+| `npm run format:check` | Check formatting without writing                                      |
+| `npm run db:start`     | Start local Supabase stack                                            |
+| `npm run db:stop`      | Stop local Supabase stack                                             |
+| `npm run db:reset`     | Reset local database and apply migrations                             |
+| `npm run db:types`     | Regenerate `src/shared/lib/database.types.ts` from local Supabase     |
+| `npm run env:local`    | Write `.env.local` from local Supabase status                         |
+| `npm run dev:local`    | Run `env:local` then start the dev server                             |
+| `npm run setup`        | Create/link the admin user and ensure the `site-assets` bucket exists |
+| `npm run seed:edition` | Seed one edition from `scripts/starterContent.mjs` or validated JSON  |
+| `npm run placeholders` | Generate placeholder artwork at reference dimensions                  |
+
+---
+
+## Code Quality and Editor Setup
+
+- **Prettier 3 defaults** (no custom `.prettierrc`). `.prettierignore` excludes build output, lockfiles, `.env.local`, generated database types, and `supabase/config.jsonc` (whose JSONC syntax is incompatible with Prettier's default trailing commas).
+- **Zed format-on-save:** `.zed/settings.json` enables format-on-save with Prettier's built-in integration, using the project's local Prettier install.
+- Run `npm run format:check` and `npm run typecheck` before pushing. Production build verification: `npm run build`.
+
+---
+
+## Project Structure
+
+```text
 src/
   app/
-    page.tsx                 public page (server-rendered SEO)
-    preview/                 draft renderer for the admin iframe
-    admin/                   login + protected admin pages
-    api/                     registrations, content, uploads, auth
-  components/
-    landing/                 the public page sections (shared with preview)
-    admin/                   editor UI
-  content/                   content schema + seed
-  lib/                       store, Supabase, auth, API helpers, CSV, validation
-  styles/                    original site CSS + admin theme
-  types/                     shared API contract
-supabase/schema.sql          database, RLS and storage setup
-scripts/                     setup,placeholder generation
+    page.tsx                  public landing page (server-rendered SEO)
+    preview/                  draft renderer used by the admin iframe
+    admin/                    login and protected admin routes
+    api/                      route handlers (content, upload, registrations, auth)
+    layout.tsx                fonts, metadata, providers, hidden credit block
+    globals.css               Tailwind v4 theme tokens and base layer
+  features/
+    landing/                  public page sections, hooks, motion variants
+    preview/                  shared preview renderer and edit bridge
+    admin/                    admin shell, visual editor, fields editor, hooks
+  shared/
+    content/                  siteContentSchema (Zod) and content types
+    lib/                      Supabase clients/store, API helpers, query client,
+                              DB types, upload limits, mergeDeep, path utils
+    types/                    shared API response contract
+scripts/
+  setup.mjs                   one-time admin user + storage bucket setup
+  seed-edition.mjs            validated edition seeder
+  starterContent.mjs          clean starter SiteContent
+  local-env.mjs               writes .env.local from local Supabase status
+  generate-placeholders.py    generates placeholder artwork with Pillow
+supabase/
+  schema.sql                  production schema, RLS, triggers, storage bucket
+  migrations/                 local migration history
+  config.jsonc                local Supabase configuration
+public/assets/                generated placeholder artwork
 ```
+
+---
+
+## Credits
+
+- **Adekuoroye** — commissioned the project, provided the design reference and brief, and helped shape the content-editing scope.
+- **Mr Ola ([@Lambdola](https://github.com/Lambdola))** — inspiration for the inline on-page editing experience and Supabase-backed content direction.

@@ -4,7 +4,10 @@ import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2, Upload } from "lucide-react";
 import type { Poster } from "@/shared/content/siteContentSchema";
 import { useUploadImage } from "@/features/admin/hooks/useAdminActions";
-import { describeActionError, isRetryableError } from "@/shared/lib/actionErrors";
+import {
+  describeActionError,
+  isRetryableError,
+} from "@/shared/lib/actionErrors";
 import { MAX_IMAGE_LABEL } from "@/shared/lib/uploadLimits";
 import { ImageField } from "./ImageField";
 import { UploadError } from "./UploadError";
@@ -24,7 +27,9 @@ export function GalleryPostersEditor({
   onChange: (posters: Poster[]) => void;
 }) {
   const upload = useUploadImage();
-  const [captionDrafts, setCaptionDrafts] = useState<Record<number, string>>({});
+  const [captionDrafts, setCaptionDrafts] = useState<Record<number, string>>(
+    {},
+  );
   const [captionError, setCaptionError] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingPoster | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -72,7 +77,13 @@ export function GalleryPostersEditor({
           onChange([
             ...original,
             {
-              image: { url: preview.url, path: "", alt, width: preview.width, height: preview.height },
+              image: {
+                url: preview.url,
+                path: "",
+                alt,
+                width: preview.width,
+                height: preview.height,
+              },
               caption,
             },
           ]),
@@ -144,7 +155,9 @@ export function GalleryPostersEditor({
                 onChange={(image) => update(i, { image })}
               />
               <label className="grid gap-1.25 text-[0.78125rem] font-semibold text-admin-ink">
-                <span>Caption <b className="text-admin-danger">*</b></span>
+                <span>
+                  Caption <b className="text-admin-danger">*</b>
+                </span>
                 <input
                   className="w-full rounded-lg border border-admin-border bg-white px-2.75 py-2 font-admin-body text-[0.8125rem] font-normal text-admin-ink transition-[border-color,box-shadow] duration-150 ease-linear focus:border-admin-blue focus:shadow-[0_0_0_0.1875rem_#1598e812] focus:outline-none"
                   value={caption}
@@ -171,7 +184,10 @@ export function GalleryPostersEditor({
                   }}
                 />
                 {captionError && !caption.trim() && (
-                  <span className="text-[0.75rem] font-normal text-admin-danger" role="alert">
+                  <span
+                    className="text-[0.75rem] font-normal text-admin-danger"
+                    role="alert"
+                  >
                     {captionError}
                   </span>
                 )}
@@ -183,7 +199,9 @@ export function GalleryPostersEditor({
       <div>
         <label className="inline-flex cursor-pointer items-center justify-center gap-1.75 rounded-lg border border-admin-border bg-white px-3.75 py-2.25 font-admin-body text-[0.8125rem] font-bold text-admin-ink hover:border-admin-border-strong hover:bg-admin-subtle">
           <Plus size={14} aria-hidden="true" /> Add poster
-          <span className="text-[0.6875rem] font-normal text-muted">max {MAX_IMAGE_LABEL}</span>
+          <span className="text-[0.6875rem] font-normal text-muted">
+            max {MAX_IMAGE_LABEL}
+          </span>
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/svg+xml"
@@ -218,10 +236,16 @@ export function GalleryPostersEditor({
           >
             <strong className="text-[0.875rem]">Add poster</strong>
             <div className="grid place-items-center rounded-lg bg-admin-bg p-2">
-              <img src={pending.preview} alt="" className="max-h-60 max-w-full object-contain" />
+              <img
+                src={pending.preview}
+                alt=""
+                className="max-h-60 max-w-full object-contain"
+              />
             </div>
             <label className="grid gap-1.25 text-[0.78125rem] font-semibold">
-              <span>Caption <b className="text-admin-danger">*</b></span>
+              <span>
+                Caption <b className="text-admin-danger">*</b>
+              </span>
               <input
                 className="w-full rounded-lg border border-admin-border bg-white px-2.75 py-2 font-admin-body text-[0.75rem] font-normal text-admin-ink outline-none focus:border-admin-blue"
                 placeholder="e.g. Find your people."
@@ -238,7 +262,9 @@ export function GalleryPostersEditor({
               <input
                 className="w-full rounded-lg border border-admin-border bg-white px-2.75 py-2 font-admin-body text-[0.75rem] font-normal text-admin-ink outline-none focus:border-admin-blue"
                 value={pending.alt}
-                onChange={(e) => setPending({ ...pending, alt: e.target.value })}
+                onChange={(e) =>
+                  setPending({ ...pending, alt: e.target.value })
+                }
               />
             </label>
             {uploadError && (
@@ -266,7 +292,8 @@ export function GalleryPostersEditor({
                 disabled={upload.isPending || !pending.caption.trim()}
                 onClick={() => void submitPending()}
               >
-                <Upload size={13} aria-hidden="true" /> {upload.isPending ? "Uploading…" : "Add poster"}
+                <Upload size={13} aria-hidden="true" />{" "}
+                {upload.isPending ? "Uploading…" : "Add poster"}
               </button>
             </div>
           </div>

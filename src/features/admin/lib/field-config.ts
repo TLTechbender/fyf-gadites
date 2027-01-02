@@ -1,4 +1,5 @@
-export type FieldType = "text" | "textarea" | "lines" | "select" | "image" | "rich";
+export type FieldType =
+  "text" | "textarea" | "lines" | "select" | "image" | "rich";
 
 export type FieldDef = {
   path: string;
@@ -15,10 +16,26 @@ export type FieldGroup = {
 };
 
 const text = (path: string, label: string): FieldDef => ({ path, label });
-const area = (path: string, label: string): FieldDef => ({ path, label, type: "textarea" });
-const rich = (path: string, label: string): FieldDef => ({ path, label, type: "rich" });
-const image = (path: string, label: string): FieldDef => ({ path, label, type: "image" });
-const lines = (path: string, label: string): FieldDef => ({ path, label, type: "lines" });
+const area = (path: string, label: string): FieldDef => ({
+  path,
+  label,
+  type: "textarea",
+});
+const rich = (path: string, label: string): FieldDef => ({
+  path,
+  label,
+  type: "rich",
+});
+const image = (path: string, label: string): FieldDef => ({
+  path,
+  label,
+  type: "image",
+});
+const lines = (path: string, label: string): FieldDef => ({
+  path,
+  label,
+  type: "lines",
+});
 
 const featureFields = Array.from({ length: 3 }, (_, i) => [
   text(`about.features.${i}.number`, `Feature ${i + 1} number`),

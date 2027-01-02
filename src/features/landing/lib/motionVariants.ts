@@ -4,7 +4,12 @@ import type { PointerEvent } from "react";
 import { useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
-export const SPRING = { type: "spring" as const, stiffness: 260, damping: 24, mass: 0.9 };
+export const SPRING = {
+  type: "spring" as const,
+  stiffness: 260,
+  damping: 24,
+  mass: 0.9,
+};
 
 export const softRise = (y = 22) => ({
   hidden: { opacity: 0, y },
@@ -151,5 +156,11 @@ export function usePointerTilt(maxDeg = 6) {
     ry.set(0);
   };
 
-  return { rotateX, rotateY, onPointerMove: onMove, onPointerLeave: onLeave, style: { transformPerspective: 1000 } };
+  return {
+    rotateX,
+    rotateY,
+    onPointerMove: onMove,
+    onPointerLeave: onLeave,
+    style: { transformPerspective: 1000 },
+  };
 }

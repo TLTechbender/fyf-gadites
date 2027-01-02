@@ -1,8 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import {  motion, useReducedMotion } from "framer-motion";
-import { Download, ExternalLink, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  Download,
+  ExternalLink,
+  X,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import type { Poster } from "@/shared/content/siteContentSchema";
 
 export function PosterLightbox({
@@ -33,7 +39,8 @@ export function PosterLightbox({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft" && count > 1) onChange((index - 1 + count) % count);
+      if (e.key === "ArrowLeft" && count > 1)
+        onChange((index - 1 + count) % count);
       if (e.key === "ArrowRight" && count > 1) onChange((index + 1) % count);
     };
     window.addEventListener("keydown", onKey);
@@ -101,8 +108,14 @@ export function PosterLightbox({
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[rgba(255,255,255,0.18)] bg-[rgba(255,254,249,0.1)] px-4.5 py-3.5">
           <div className="flex items-baseline gap-2.5">
-            <strong className="font-heading text-[1.375rem] uppercase text-yellow">{poster.caption}</strong>
-            {count > 1 && <span className="text-[0.75rem] opacity-70">{index + 1} / {count}</span>}
+            <strong className="font-heading text-[1.375rem] uppercase text-yellow">
+              {poster.caption}
+            </strong>
+            {count > 1 && (
+              <span className="text-[0.75rem] opacity-70">
+                {index + 1} / {count}
+              </span>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             <a
@@ -122,7 +135,7 @@ export function PosterLightbox({
             </a>
           </div>
         </div>
-        </motion.div>
       </motion.div>
+    </motion.div>
   );
 }

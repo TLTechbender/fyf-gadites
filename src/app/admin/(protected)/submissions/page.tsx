@@ -4,13 +4,15 @@ import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Copy, Download, Inbox, Search, X } from "lucide-react";
-import type { EventEdition, Registration } from "@/shared/content/siteContentSchema";
+import type { Registration } from "@/shared/content/siteContentSchema";
 import { useAdminActions } from "@/features/admin/hooks/useAdminActions";
-import { downloadCsv, toCsv } from "@/features/admin/lib/submissionsCsv";
 
 function formatDate(value: string): string {
   try {
-    return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    return new Date(value).toLocaleString(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
   } catch {
     return value;
   }
@@ -26,51 +28,21 @@ export default function SubmissionsPage() {
   const reduced = useReducedMotion();
   const editionFilter = searchParams.get("edition") ?? "";
 
-  const { editions, submissions, submissionsQuery } = useAdminActions(editionFilter || undefined);
-  const [search, setSearch] = useState("");
+  const {
+    editions,
+    submissionsQuery,
+    search,
+    setSearch,
+    rows,
+    filtered,
+    questionKeys,
+    labelFor,
+    previewKeys,
+    editionName,
+    exportCsv,
+  } = useAdminActions(editionFilter || undefined);
   const [selected, setSelected] = useState<Registration | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
-
-  const rows = submissions;
-  const editionName = (id: string) =>
-    (editions as EventEdition[]).find((e) => e.id === id)?.name ?? "—";
-
-  /** All question keys from the published editions + any historical answers. */
-  const defined = (editions as EventEdition[]).flatMap(
-    (e) => e.published.registration.form.fields.map((f) => f.id),
-  );
-  const answered = rows.flatMap((r) => Object.keys(r.answers ?? {}));
-  const questionKeys = [...new Set([...defined, ...answered])];
-
-  const labelFor = (key: string) =>
-    (editions as EventEdition[])
-      .flatMap((e) => e.published.registration.form.fields)
-      .find((f) => f.id === key)?.label ?? key;
-
-  const previewKeys = questionKeys.slice(0, 4);
-
-  const q = search.trim().toLowerCase();
-  const filtered = q
-    ? rows.filter((r) =>
-        Object.values(r.answers ?? {}).map(String).join(" ").toLowerCase().includes(q),
-      )
-    : rows;
-
-  const exportCsv = () => {
-    const columns = [
-      ...questionKeys.map((key) => ({ key, header: labelFor(key) })),
-      { key: "__consent", header: "Consent" },
-      { key: "__submitted", header: "Submitted at" },
-    ];
-    const data = filtered.map((row) => {
-      const out: Record<string, unknown> = { __consent: row.consent, __submitted: row.submitted_at };
-      for (const key of questionKeys) out[key] = cellValue(row, key);
-      return out;
-    });
-    const csv = toCsv(data, columns);
-    const suffix = editionFilter ? `-${editionName(editionFilter).replace(/\s+/g, "-")}` : "";
-    downloadCsv(`fyf-submissions${suffix}.csv`, csv);
-  };
 
   const copy = async (value: string) => {
     try {
@@ -86,11 +58,20 @@ export default function SubmissionsPage() {
     <div className="flex min-h-svh min-w-0 flex-col gap-3.5 p-5 font-admin-body text-[0.875rem] leading-normal text-admin-ink admin:p-6">
       <header className="flex flex-wrap items-center gap-3.5">
         <div className="mr-auto flex items-center gap-2.5">
-          <h1 className="m-0 font-admin-heading text-[2rem] font-extrabold tracking-[0.01em] text-navy uppercase">Submissions</h1>
-          <span className="rounded-full bg-admin-subtle px-2.25 py-0.5 text-[0.75rem] font-bold text-muted">{rows.length}</span>
+          <h1 className="m-0 font-admin-heading text-[2rem] font-extrabold tracking-[0.01em] text-navy uppercase">
+            Submissions
+          </h1>
+          <span className="rounded-full bg-admin-subtle px-2.25 py-0.5 text-[0.75rem] font-bold text-muted">
+            {rows.length}
+          </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="inline-flex cursor-pointer items-center justify-center gap-1.75 rounded-lg border border-transparent bg-navy px-3.75 py-2.25 font-admin-body text-[0.8125rem] font-bold text-white hover:bg-[#1a2b66] disabled:cursor-not-allowed disabled:opacity-50" onClick={exportCsv} disabled={!filtered.length}>
+          <button
+            type="button"
+            className="inline-flex cursor-pointer items-center justify-center gap-1.75 rounded-lg border border-transparent bg-navy px-3.75 py-2.25 font-admin-body text-[0.8125rem] font-bold text-white hover:bg-[#1a2b66] disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={exportCsv}
+            disabled={!filtered.length}
+          >
             <Download size={15} aria-hidden="true" /> Export CSV
           </button>
         </div>
@@ -111,19 +92,27 @@ export default function SubmissionsPage() {
           className="w-auto min-w-42.5 rounded-lg border border-admin-border bg-white px-2.75 py-2 font-admin-body text-[0.8125rem] font-normal text-admin-ink transition-[border-color,box-shadow] duration-150 ease-linear focus:border-admin-blue focus:shadow-[0_0_0_0.1875rem_#1598e812] focus:outline-none"
           value={editionFilter}
           onChange={(e) =>
-            router.replace(e.target.value ? `/admin/submissions?edition=${e.target.value}` : "/admin/submissions")
+            router.replace(
+              e.target.value
+                ? `/admin/submissions?edition=${e.target.value}`
+                : "/admin/submissions",
+            )
           }
           aria-label="Filter by edition"
         >
           <option value="">All editions</option>
           {editions.map((edition) => (
-            <option key={edition.id} value={edition.id}>{edition.name}</option>
+            <option key={edition.id} value={edition.id}>
+              {edition.name}
+            </option>
           ))}
         </select>
       </div>
 
       {submissionsQuery.error instanceof Error && (
-        <p className="m-0 text-[0.8125rem] text-admin-danger" role="alert">{submissionsQuery.error.message}</p>
+        <p className="m-0 text-[0.8125rem] text-admin-danger" role="alert">
+          {submissionsQuery.error.message}
+        </p>
       )}
 
       <div className="overflow-auto rounded-xl border border-admin-border bg-admin-surface">
@@ -132,30 +121,58 @@ export default function SubmissionsPage() {
         ) : filtered.length === 0 ? (
           <div className="grid place-items-center gap-1.5 px-5 py-13.5 text-center text-muted">
             <Inbox size={26} aria-hidden="true" />
-            <p className="m-0 font-semibold text-admin-ink">{rows.length ? "Nothing matches your search." : "No submissions yet."}</p>
-            <span className="text-[0.75rem] text-muted">Registrations from the public form will appear here.</span>
+            <p className="m-0 font-semibold text-admin-ink">
+              {rows.length
+                ? "Nothing matches your search."
+                : "No submissions yet."}
+            </p>
+            <span className="text-[0.75rem] text-muted">
+              Registrations from the public form will appear here.
+            </span>
           </div>
         ) : (
           <table className="w-full border-collapse text-[0.8125rem]">
             <thead>
               <tr>
                 {previewKeys.map((key) => (
-                  <th key={key} className="border-b border-admin-border bg-admin-paper px-3.5 py-2.75 text-left text-[0.6875rem] font-extrabold tracking-[0.06em] text-muted uppercase whitespace-nowrap">{labelFor(key)}</th>
+                  <th
+                    key={key}
+                    className="border-b border-admin-border bg-admin-paper px-3.5 py-2.75 text-left text-[0.6875rem] font-extrabold tracking-[0.06em] text-muted uppercase whitespace-nowrap"
+                  >
+                    {labelFor(key)}
+                  </th>
                 ))}
-                <th className="border-b border-admin-border bg-admin-paper px-3.5 py-2.75 text-left text-[0.6875rem] font-extrabold tracking-[0.06em] text-muted uppercase whitespace-nowrap">Edition</th>
-                <th className="border-b border-admin-border bg-admin-paper px-3.5 py-2.75 text-left text-[0.6875rem] font-extrabold tracking-[0.06em] text-muted uppercase whitespace-nowrap">Submitted</th>
+                <th className="border-b border-admin-border bg-admin-paper px-3.5 py-2.75 text-left text-[0.6875rem] font-extrabold tracking-[0.06em] text-muted uppercase whitespace-nowrap">
+                  Edition
+                </th>
+                <th className="border-b border-admin-border bg-admin-paper px-3.5 py-2.75 text-left text-[0.6875rem] font-extrabold tracking-[0.06em] text-muted uppercase whitespace-nowrap">
+                  Submitted
+                </th>
               </tr>
             </thead>
             <tbody className="[&>tr:last-child>td]:border-b-0">
               {filtered.map((row) => (
-                <tr key={row.id} onClick={() => setSelected(row)} tabIndex={0}
+                <tr
+                  key={row.id}
+                  onClick={() => setSelected(row)}
+                  tabIndex={0}
                   onKeyDown={(e) => e.key === "Enter" && setSelected(row)}
-                  className="cursor-pointer hover:bg-admin-hover">
+                  className="cursor-pointer hover:bg-admin-hover"
+                >
                   {previewKeys.map((key) => (
-                    <td key={key} className="border-b border-admin-line px-3.5 py-3 align-top">{String(cellValue(row, key) || "—")}</td>
+                    <td
+                      key={key}
+                      className="border-b border-admin-line px-3.5 py-3 align-top"
+                    >
+                      {String(cellValue(row, key) || "—")}
+                    </td>
                   ))}
-                  <td className="border-b border-admin-line px-3.5 py-3 align-top">{editionName(row.event_id)}</td>
-                  <td className="border-b border-admin-line px-3.5 py-3 align-top">{formatDate(row.submitted_at)}</td>
+                  <td className="border-b border-admin-line px-3.5 py-3 align-top">
+                    {editionName(row.event_id)}
+                  </td>
+                  <td className="border-b border-admin-line px-3.5 py-3 align-top">
+                    {formatDate(row.submitted_at)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -186,34 +203,77 @@ export default function SubmissionsPage() {
             >
               <header className="flex items-start justify-between gap-3 border-b border-admin-border px-5 py-4.5">
                 <div>
-                  <h2 className="m-0 mb-0.75 text-[1.125rem]">{String(selected.answers.full_name ?? selected.answers.nickname ?? "Submission")}</h2>
-                  <span className="text-[0.75rem] text-muted">{editionName(selected.event_id)}</span>
+                  <h2 className="m-0 mb-0.75 text-[1.125rem]">
+                    {String(
+                      selected.answers.full_name ??
+                        selected.answers.nickname ??
+                        "Submission",
+                    )}
+                  </h2>
+                  <span className="text-[0.75rem] text-muted">
+                    {editionName(selected.event_id)}
+                  </span>
                 </div>
-                <button type="button" className="grid h-7.5 w-7.5 shrink-0 cursor-pointer place-items-center rounded-lg border border-transparent bg-transparent text-muted hover:bg-admin-subtle hover:text-admin-ink" onClick={() => setSelected(null)} aria-label="Close submission">
+                <button
+                  type="button"
+                  className="grid h-7.5 w-7.5 shrink-0 cursor-pointer place-items-center rounded-lg border border-transparent bg-transparent text-muted hover:bg-admin-subtle hover:text-admin-ink"
+                  onClick={() => setSelected(null)}
+                  aria-label="Close submission"
+                >
                   <X size={16} aria-hidden="true" />
                 </button>
               </header>
               <dl className="m-0 grid gap-3 overflow-y-auto px-5 pt-2 pb-6">
-                {[...new Set([...questionKeys, ...Object.keys(selected.answers ?? {})])].map((key) => (
-                  <div key={key} className="grid gap-0.75 border-b border-admin-line py-3">
-                    <dt className="text-[0.65625rem] font-extrabold tracking-[0.08em] text-muted uppercase">{labelFor(key)}</dt>
+                {[
+                  ...new Set([
+                    ...questionKeys,
+                    ...Object.keys(selected.answers ?? {}),
+                  ]),
+                ].map((key) => (
+                  <div
+                    key={key}
+                    className="grid gap-0.75 border-b border-admin-line py-3"
+                  >
+                    <dt className="text-[0.65625rem] font-extrabold tracking-[0.08em] text-muted uppercase">
+                      {labelFor(key)}
+                    </dt>
                     <dd className="wrap-anywhere m-0 flex items-center gap-2 text-[0.84375rem]">
                       {String(selected.answers?.[key] ?? "—")}
-                      {(key === "whatsapp" || key.toLowerCase().includes("phone")) && (
-                        <button type="button" className="grid h-7.5 w-7.5 shrink-0 cursor-pointer place-items-center rounded-lg border border-transparent bg-transparent text-muted hover:bg-admin-subtle hover:text-admin-ink" title="Copy number" onClick={() => copy(String(selected.answers?.[key] ?? ""))}>
-                          {copied === String(selected.answers?.[key] ?? "") ? <Check size={14} /> : <Copy size={14} />}
+                      {(key === "whatsapp" ||
+                        key.toLowerCase().includes("phone")) && (
+                        <button
+                          type="button"
+                          className="grid h-7.5 w-7.5 shrink-0 cursor-pointer place-items-center rounded-lg border border-transparent bg-transparent text-muted hover:bg-admin-subtle hover:text-admin-ink"
+                          title="Copy number"
+                          onClick={() =>
+                            copy(String(selected.answers?.[key] ?? ""))
+                          }
+                        >
+                          {copied === String(selected.answers?.[key] ?? "") ? (
+                            <Check size={14} />
+                          ) : (
+                            <Copy size={14} />
+                          )}
                         </button>
                       )}
                     </dd>
                   </div>
                 ))}
                 <div className="grid gap-0.75 border-b border-admin-line py-3">
-                  <dt className="text-[0.65625rem] font-extrabold tracking-[0.08em] text-muted uppercase">Consent</dt>
-                  <dd className="m-0 flex items-center gap-2 text-[0.84375rem]">{String(selected.consent)}</dd>
+                  <dt className="text-[0.65625rem] font-extrabold tracking-[0.08em] text-muted uppercase">
+                    Consent
+                  </dt>
+                  <dd className="m-0 flex items-center gap-2 text-[0.84375rem]">
+                    {String(selected.consent)}
+                  </dd>
                 </div>
                 <div className="grid gap-0.75 border-b border-admin-line py-3">
-                  <dt className="text-[0.65625rem] font-extrabold tracking-[0.08em] text-muted uppercase">Submitted</dt>
-                  <dd className="m-0 flex items-center gap-2 text-[0.84375rem]">{formatDate(selected.submitted_at)}</dd>
+                  <dt className="text-[0.65625rem] font-extrabold tracking-[0.08em] text-muted uppercase">
+                    Submitted
+                  </dt>
+                  <dd className="m-0 flex items-center gap-2 text-[0.84375rem]">
+                    {formatDate(selected.submitted_at)}
+                  </dd>
                 </div>
               </dl>
             </motion.aside>
