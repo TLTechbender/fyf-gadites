@@ -15,7 +15,11 @@ function Bar({ className }: { className: string }) {
 
 export function AdminShellSkeleton() {
   return (
-    <div className="grid min-h-svh grid-cols-1 bg-admin-bg font-admin-body text-admin-ink admin:grid-cols-[14rem_minmax(0,1fr)]" aria-busy="true" aria-label="Loading admin">
+    <div
+      className="grid min-h-svh grid-cols-1 bg-admin-bg font-admin-body text-admin-ink admin:grid-cols-[14rem_minmax(0,1fr)]"
+      aria-busy="true"
+      aria-label="Loading admin"
+    >
       <aside className="hidden flex-col gap-5 border-r border-admin-border bg-admin-surface pt-5 pb-3.5 pr-3.5 pl-3.5 admin:sticky admin:top-0 admin:flex admin:h-svh">
         <Bar className="h-7.5 w-24" />
         <div className="grid gap-1.25 px-1">

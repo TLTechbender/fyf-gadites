@@ -1,30 +1,49 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { EventEdition, Registration, SiteContent } from "@/shared/content/siteContentSchema";
+import type {
+  EventEdition,
+  Registration,
+  SiteContent,
+} from "@/shared/content/siteContentSchema";
 import { apiClient, ApiClientError } from "@/shared/lib/apiUtilsClient";
 import { isTimeout } from "@/shared/lib/actionErrors";
-import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/shared/lib/uploadLimits";
+import {
+  ACCEPTED_IMAGE_TYPES,
+  MAX_IMAGE_BYTES,
+} from "@/shared/lib/uploadLimits";
+import { downloadCsv, toCsv } from "@/features/admin/lib/submissionsCsv";
 
 const editionsKey = ["editions"] as const;
-const submissionsKey = (eventId?: string) => ["submissions", eventId ?? "all"] as const;
+const submissionsKey = (eventId?: string) =>
+  ["submissions", eventId ?? "all"] as const;
 const editionsMutationKey = ["admin", "editions"] as const;
 
 export type UploadVariables = {
   file: File;
-  onOptimistic: (preview: { url: string; path: string; width: number; height: number }) => void;
+  onOptimistic: (preview: {
+    url: string;
+    path: string;
+    width: number;
+    height: number;
+  }) => void;
   onRollback?: () => void;
 };
 
-async function readImageSize(file: File): Promise<{ width: number; height: number }> {
+async function readImageSize(
+  file: File,
+): Promise<{ width: number; height: number }> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    return { width: Math.max(1, img.naturalWidth), height: Math.max(1, img.naturalHeight) };
+    return {
+      width: Math.max(1, img.naturalWidth),
+      height: Math.max(1, img.naturalHeight),
+    };
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -58,7 +77,10 @@ async function prepareImageUpload(
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     bitmap.close();
-    throw new ApiClientError("Could not process image", { code: "BAD_REQUEST", status: 400 });
+    throw new ApiClientError("Could not process image", {
+      code: "BAD_REQUEST",
+      status: 400,
+    });
   }
   ctx.drawImage(bitmap, 0, 0);
   bitmap.close();
@@ -67,7 +89,10 @@ async function prepareImageUpload(
     canvas.toBlob(resolve, "image/webp", 0.85),
   );
   if (!blob) {
-    throw new ApiClientError("Could not process image", { code: "BAD_REQUEST", status: 400 });
+    throw new ApiClientError("Could not process image", {
+      code: "BAD_REQUEST",
+      status: 400,
+    });
   }
   const converted = new File(
     [blob],
@@ -86,24 +111,33 @@ async function prepareImageUpload(
 /** Shared optimistic image upload (admin fields + preview iframe). */
 export const useUploadImage = () => {
   const qc = useQueryClient();
-  const prepared = useRef(new WeakMap<UploadVariables, { file: File; width: number; height: number }>());
+  const prepared = useRef(
+    new WeakMap<
+      UploadVariables,
+      { file: File; width: number; height: number }
+    >(),
+  );
 
   return useMutation({
     mutationKey: ["admin", "upload"],
     mutationFn: async (variables: UploadVariables) => {
       const ready = prepared.current.get(variables);
       if (!ready) {
-        throw new ApiClientError("Could not process image", { code: "BAD_REQUEST", status: 400 });
+        throw new ApiClientError("Could not process image", {
+          code: "BAD_REQUEST",
+          status: 400,
+        });
       }
       const fd = new FormData();
       fd.append("file", ready.file);
       fd.append("width", String(ready.width));
       fd.append("height", String(ready.height));
-      return apiClient.post<{ url: string; path: string; width: number; height: number }>(
-        "/api/upload",
-        fd,
-        { timeout: 18_000 },
-      );
+      return apiClient.post<{
+        url: string;
+        path: string;
+        width: number;
+        height: number;
+      }>("/api/upload", fd, { timeout: 18_000 });
     },
     retry: false,
     onMutate: async (variables) => {
@@ -112,9 +146,16 @@ export const useUploadImage = () => {
       prepared.current.set(variables, ready);
       // Cancel in-flight queries so they can't overwrite the optimistic preview.
       await qc.cancelQueries({ queryKey: editionsKey });
-      const previous = qc.getQueryData<{ editions: EventEdition[] }>(editionsKey);
+      const previous = qc.getQueryData<{ editions: EventEdition[] }>(
+        editionsKey,
+      );
       const previewUrl = URL.createObjectURL(ready.file);
-      variables.onOptimistic({ url: previewUrl, path: "", width: ready.width, height: ready.height });
+      variables.onOptimistic({
+        url: previewUrl,
+        path: "",
+        width: ready.width,
+        height: ready.height,
+      });
       return { previous, previewUrl };
     },
     onError: (_error, variables, context) => {
@@ -157,17 +198,62 @@ export const useAdminActions = (eventId?: string) => {
     editions.find((e) => e.isLive)?.id ??
     editions[0]?.id ??
     "";
-  const currentEdition = editions.find((e) => e.id === currentEditionId) ?? null;
+  const currentEdition =
+    editions.find((e) => e.id === currentEditionId) ?? null;
 
-  const selectEdition = (id: string) => router.replace(`${pathname}?edition=${id}`);
+  const selectEdition = (id: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("edition", id);
+    router.replace(`${pathname}?${params.toString()}`);
+  };
+
+  const signOut = async () => {
+    await apiClient.post("/api/signout");
+    qc.removeQueries({ queryKey: editionsKey });
+    qc.removeQueries({ queryKey: ["submissions"] });
+    router.replace("/admin/login");
+    router.refresh();
+  };
+
+  // I made filtering stay client-side: we're only expecting hundreds of registrations, never
+  // thousands 😂 don't ask me how I know... An Idan never Reveals his secrets
+  const initialSearch = searchParams.get("q") ?? "";
+  const [search, setSearch] = useState(initialSearch);
+  const lastPushedSearch = useRef(initialSearch);
+
+  useEffect(() => {
+    const qFromUrl = searchParams.get("q") ?? "";
+    if (qFromUrl !== lastPushedSearch.current) {
+      lastPushedSearch.current = qFromUrl;
+      setSearch(qFromUrl);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    const trimmed = search.trim();
+    if (trimmed === lastPushedSearch.current) return;
+    const timer = setTimeout(() => {
+      lastPushedSearch.current = trimmed;
+      const params = new URLSearchParams(searchParams.toString());
+      if (trimmed) params.set("q", trimmed);
+      else params.delete("q");
+      const query = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${pathname}${query ? `?${query}` : ""}`,
+      );
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search, pathname, searchParams]);
 
   const invalidateEditions = () => {
-    
     if (qc.isMutating({ mutationKey: editionsMutationKey }) === 1) {
       qc.invalidateQueries({ queryKey: editionsKey });
     }
   };
-  const invalidateSubmissions = () => qc.invalidateQueries({ queryKey: ["submissions"] });
+  const invalidateSubmissions = () =>
+    qc.invalidateQueries({ queryKey: ["submissions"] });
 
   const seedPublishedEdition = (edition: EventEdition) => {
     qc.setQueryData<{ editions: EventEdition[] }>(editionsKey, (prev) => {
@@ -180,20 +266,28 @@ export const useAdminActions = (eventId?: string) => {
     });
   };
 
-
   const saveDraftMutation = useMutation({
     mutationKey: ["admin", "save-draft"],
     mutationFn: ({ id, draft }: { id: string; draft: SiteContent }) =>
-      apiClient.post<{ edition: EventEdition }>("/api/content/draft", { id, draft }),
+      apiClient.post<{ edition: EventEdition }>("/api/content/draft", {
+        id,
+        draft,
+      }),
     retry: (count, error) => count < 1 && isTimeout(error),
     onMutate: async ({ id, draft }) => {
       await qc.cancelQueries({ queryKey: editionsKey });
-      const previous = qc.getQueryData<{ editions: EventEdition[] }>(editionsKey);
+      const previous = qc.getQueryData<{ editions: EventEdition[] }>(
+        editionsKey,
+      );
       qc.setQueryData<{ editions: EventEdition[] }>(editionsKey, (prev) =>
         prev
-          ? { editions: prev.editions.map((e) => (e.id === id ? { ...e, draft } : e)) }
+          ? {
+              editions: prev.editions.map((e) =>
+                e.id === id ? { ...e, draft } : e,
+              ),
+            }
           : prev,
-      )
+      );
       return { previous };
     },
     onError: (_error, _variables, context) => {
@@ -222,7 +316,10 @@ export const useAdminActions = (eventId?: string) => {
   const createEditionMutation = useMutation({
     mutationKey: editionsMutationKey,
     mutationFn: (input: { name: string; cloneFromId?: string }) =>
-      apiClient.post<{ edition: EventEdition }>("/api/content/create-edition", input),
+      apiClient.post<{ edition: EventEdition }>(
+        "/api/content/create-edition",
+        input,
+      ),
     retry: false,
     onSuccess: invalidateEditions,
   });
@@ -233,28 +330,93 @@ export const useAdminActions = (eventId?: string) => {
     return edition;
   };
 
-  const createEdition = async (input: { name: string; cloneFromId?: string }) => {
+  const createEdition = async (input: {
+    name: string;
+    cloneFromId?: string;
+  }) => {
     const { edition } = await createEditionMutation.mutateAsync(input);
     router.replace(`/admin/content?edition=${edition.id}`);
     return edition;
+  };
+
+  const submissions = submissionsQuery.data ?? [];
+  const rows = submissions;
+  const editionName = (id: string) =>
+    editions.find((e) => e.id === id)?.name ?? "—";
+
+  /** All question keys from the published editions + any historical answers. */
+  const defined = editions.flatMap((e) =>
+    e.published.registration.form.fields.map((f) => f.id),
+  );
+  const answered = rows.flatMap((r) => Object.keys(r.answers ?? {}));
+  const questionKeys = [...new Set([...defined, ...answered])];
+
+  const labelFor = (key: string) =>
+    editions
+      .flatMap((e) => e.published.registration.form.fields)
+      .find((f) => f.id === key)?.label ?? key;
+
+  const previewKeys = questionKeys.slice(0, 4);
+
+  const q = search.trim().toLowerCase();
+  const filtered = q
+    ? rows.filter((r) =>
+        Object.values(r.answers ?? {})
+          .map(String)
+          .join(" ")
+          .toLowerCase()
+          .includes(q),
+      )
+    : rows;
+
+  const exportCsv = () => {
+    const columns = [
+      ...questionKeys.map((key) => ({ key, header: labelFor(key) })),
+      { key: "__consent", header: "Consent" },
+      { key: "__submitted", header: "Submitted at" },
+    ];
+    const data = filtered.map((row) => {
+      const out: Record<string, unknown> = {
+        __consent: row.consent,
+        __submitted: row.submitted_at,
+      };
+      for (const key of questionKeys) out[key] = row.answers?.[key] ?? "";
+      return out;
+    });
+    const csv = toCsv(data, columns);
+    const suffix = eventId
+      ? `-${editionName(eventId).replace(/\s+/g, "-")}`
+      : "";
+    downloadCsv(`fyf-submissions${suffix}.csv`, csv);
   };
 
   const publishing = publishMutation.isPending;
   const unpublishing = unpublishMutation.isPending;
   const creatingEdition = createEditionMutation.isPending;
   const editionsLoading = editionsQuery.isPending || editionsQuery.isFetching;
-  const editionsBusy = editionsLoading || creatingEdition || publishing || unpublishing;
+  const editionsBusy =
+    editionsLoading || creatingEdition || publishing || unpublishing;
 
   return {
     editions,
     currentEditionId,
     currentEdition,
     selectEdition,
+    signOut,
     editionsQuery,
     editionsLoading,
     editionsBusy,
     submissionsQuery,
-    submissions: submissionsQuery.data ?? [],
+    submissions,
+    search,
+    setSearch,
+    rows,
+    filtered,
+    questionKeys,
+    labelFor,
+    previewKeys,
+    editionName,
+    exportCsv,
     saveDraft: saveDraftMutation.mutateAsync,
     saveDraftError: saveDraftMutation.error,
     saveDraftFailed: saveDraftMutation.isError,

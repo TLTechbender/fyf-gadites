@@ -72,7 +72,10 @@ export function TickerItemsEditor({
                   }}
                 />
                 {error && !text.trim() && (
-                  <span className="text-[0.75rem] font-normal text-admin-danger" role="alert">
+                  <span
+                    className="text-[0.75rem] font-normal text-admin-danger"
+                    role="alert"
+                  >
                     {error}
                   </span>
                 )}

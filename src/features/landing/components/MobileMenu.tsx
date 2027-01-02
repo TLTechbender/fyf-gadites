@@ -5,7 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { SiteContent } from "@/shared/content/siteContentSchema";
 import { EASE } from "../lib/motionVariants";
 
-
 export function MobileMenu({ nav }: { nav: SiteContent["nav"] }) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -49,7 +48,9 @@ export function MobileMenu({ nav }: { nav: SiteContent["nav"] }) {
           />
           <motion.span
             className="max-tablet:absolute max-tablet:top-1.5 max-tablet:left-0 max-tablet:block max-tablet:h-0.5 max-tablet:w-5 max-tablet:rounded-xs max-tablet:bg-navy"
-            animate={open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
+            animate={
+              open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }
+            }
             transition={{ duration: reduced ? 0 : 0.2 }}
           />
           <motion.span
@@ -96,7 +97,11 @@ export function MobileMenu({ nav }: { nav: SiteContent["nav"] }) {
                   onClick={() => setOpen(false)}
                   initial={reduced ? false : { opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: reduced ? 0 : 0.32, delay: reduced ? 0 : 0.06 + i * 0.045, ease: EASE }}
+                  transition={{
+                    duration: reduced ? 0 : 0.32,
+                    delay: reduced ? 0 : 0.06 + i * 0.045,
+                    ease: EASE,
+                  }}
                 >
                   {link.label}
                 </motion.a>
@@ -107,7 +112,11 @@ export function MobileMenu({ nav }: { nav: SiteContent["nav"] }) {
                 onClick={() => setOpen(false)}
                 initial={reduced ? false : { opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reduced ? 0 : 0.32, delay: reduced ? 0 : 0.06 + nav.links.length * 0.045, ease: EASE }}
+                transition={{
+                  duration: reduced ? 0 : 0.32,
+                  delay: reduced ? 0 : 0.06 + nav.links.length * 0.045,
+                  ease: EASE,
+                }}
               >
                 {nav.ctaLabel}
               </motion.a>

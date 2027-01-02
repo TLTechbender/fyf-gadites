@@ -1,6 +1,5 @@
 import type { ApiResponse } from "@/shared/types/apiResponse";
 
-
 export class ApiClientError extends Error {
   readonly code: string;
   readonly status: number;
@@ -29,8 +28,11 @@ async function apiFetch<T>(
   const { timeout = 10000, ...fetchOptions } = options;
 
   const headers = new Headers(fetchOptions.headers);
-  
-  if (!(fetchOptions.body instanceof FormData) && !headers.has("Content-Type")) {
+
+  if (
+    !(fetchOptions.body instanceof FormData) &&
+    !headers.has("Content-Type")
+  ) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -41,10 +43,7 @@ async function apiFetch<T>(
       signal: fetchOptions.signal ?? AbortSignal.timeout(timeout),
     });
 
-   
-    const body: ApiResponse<T> | null = await response
-      .json()
-      .catch(() => null);
+    const body: ApiResponse<T> | null = await response.json().catch(() => null);
 
     if (!response.ok || !body?.success) {
       const failure = body && !body.success ? body.error : undefined;
@@ -65,7 +64,6 @@ async function apiFetch<T>(
 
     const isTimeout = error instanceof Error && error.name === "TimeoutError";
 
-    
     throw new ApiClientError(
       isTimeout ? "Request timeout" : "Network error - check your connection",
       { code: isTimeout ? "TIMEOUT" : "NETWORK", status: 0 },

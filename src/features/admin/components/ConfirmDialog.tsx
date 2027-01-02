@@ -56,7 +56,12 @@ export function ConfirmDialog({
             transition={{ duration: 0.18 }}
           >
             <header className="flex items-start justify-between gap-3">
-              <h2 id="confirm-title" className="m-0 text-[1.125rem] font-bold text-navy">{confirm.title}</h2>
+              <h2
+                id="confirm-title"
+                className="m-0 text-[1.125rem] font-bold text-navy"
+              >
+                {confirm.title}
+              </h2>
               <button
                 ref={cancelRef}
                 type="button"
@@ -67,7 +72,9 @@ export function ConfirmDialog({
                 <X size={16} aria-hidden="true" />
               </button>
             </header>
-            <p id="confirm-message" className="m-0 text-muted">{confirm.message}</p>
+            <p id="confirm-message" className="m-0 text-muted">
+              {confirm.message}
+            </p>
             <footer className="flex justify-end gap-2">
               <button
                 type="button"

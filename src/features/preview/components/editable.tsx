@@ -9,10 +9,17 @@ import {
   type KeyboardEvent,
 } from "react";
 import { Check, Palette, Trash2, X } from "lucide-react";
-import { applyRange, toSegments, type RichText } from "@/shared/content/siteContentSchema";
+import {
+  applyRange,
+  toSegments,
+  type RichText,
+} from "@/shared/content/siteContentSchema";
 import type { ImageRef } from "@/shared/content/siteContentSchema";
 import { useUploadImage } from "@/features/admin/hooks/useAdminActions";
-import { describeActionError, isRetryableError } from "@/shared/lib/actionErrors";
+import {
+  describeActionError,
+  isRetryableError,
+} from "@/shared/lib/actionErrors";
 import { MAX_IMAGE_LABEL } from "@/shared/lib/uploadLimits";
 import { cx } from "@/shared/lib/pathUtils";
 import { useEdit } from "@/features/preview/lib/editContext";
@@ -52,14 +59,11 @@ const swatchClass =
   "h-5 w-5 cursor-pointer rounded-full border-2 border-[rgba(255,255,255,0.55)] p-0 hover:transform-[scale(1.15)]";
 const colorInputClass =
   "grid h-6 w-6 cursor-pointer place-items-center overflow-hidden rounded-full bg-[rgba(255,255,255,0.16)] text-white";
-const colorInputFieldClass =
-  "absolute h-px w-px cursor-pointer opacity-0";
+const colorInputFieldClass = "absolute h-px w-px cursor-pointer opacity-0";
 const rtBtnBase =
   "inline-flex cursor-pointer items-center gap-1.25 rounded-[0.4375rem] border-0 px-2.25 py-1.5 font-body text-[0.6875rem] font-bold";
-const rtBtnClass =
-  `${rtBtnBase} bg-[rgba(255,255,255,0.14)] text-white hover:bg-[rgba(255,255,255,0.26)]`;
-const rtBtnPrimaryClass =
-  `${rtBtnBase} bg-yellow text-navy hover:bg-[rgba(255,255,255,0.26)]`;
+const rtBtnClass = `${rtBtnBase} bg-[rgba(255,255,255,0.14)] text-white hover:bg-[rgba(255,255,255,0.26)]`;
+const rtBtnPrimaryClass = `${rtBtnBase} bg-yellow text-navy hover:bg-[rgba(255,255,255,0.26)]`;
 const imageHoverOutline =
   "group-hover:[outline:0.1875rem_solid_rgba(21,152,232,0.85)] group-hover:[outline-offset:-0.1875rem]";
 const imgEditTriggerClass =
@@ -68,12 +72,10 @@ const imgEditCardClass =
   "absolute top-3 left-1/2 z-10 grid w-[min(20rem,92vw)] gap-2.5 rounded-[0.875rem] border border-admin-border bg-white p-4 text-left font-body text-admin-ink shadow-[0_1.125rem_3.125rem_rgba(16,28,73,0.28)] transform-[translateX(-50%)]";
 const imgEditPreviewClass =
   "grid place-items-center rounded-lg bg-admin-bg p-2";
-const imgEditPreviewImgClass =
-  `max-h-22.5 max-w-full object-contain ${imageHoverOutline}`;
+const imgEditPreviewImgClass = `max-h-22.5 max-w-full object-contain ${imageHoverOutline}`;
 const imgEditDropClass =
   "grid cursor-pointer place-items-center rounded-[0.5625rem] border-[0.09375rem] border-dashed border-admin-blue bg-admin-blue-soft p-[0.875rem_0.625rem] text-center text-[0.75rem] font-bold text-navy";
-const imgEditAltClass =
-  "grid gap-1.25 text-[0.75rem] font-semibold";
+const imgEditAltClass = "grid gap-1.25 text-[0.75rem] font-semibold";
 const imgEditAltInputClass =
   "rounded-lg border border-[#dde3ec] px-2.5 py-2 font-body text-[0.75rem] font-normal";
 const imgEditActionsClass = "flex justify-end";
@@ -81,12 +83,7 @@ const closeBtnClass =
   "inline-flex cursor-pointer items-center justify-center gap-1.75 rounded-[0.5625rem] border border-admin-border bg-white px-2.5 py-1.5 font-[inherit] text-[0.75rem] font-bold text-admin-ink";
 
 /** Fields allowed to stay empty (poster captions/alt, optional hints, etc.). */
-export const ALLOW_EMPTY = new Set([
-  "alt",
-  "hints",
-  "placeholder",
-  "note",
-]);
+export const ALLOW_EMPTY = new Set(["alt", "hints", "placeholder", "note"]);
 
 function isAllowEmpty(fieldKey: string): boolean {
   for (const part of ALLOW_EMPTY) {
@@ -96,7 +93,10 @@ function isAllowEmpty(fieldKey: string): boolean {
 }
 
 /** Word boundaries around a character offset, used when double-clicking to edit. */
-function wordBoundsAt(text: string, offset: number): { start: number; end: number } {
+function wordBoundsAt(
+  text: string,
+  offset: number,
+): { start: number; end: number } {
   const at = Math.max(0, Math.min(text.length, offset));
   let start = at;
   let end = at;
@@ -112,7 +112,10 @@ function offsetFromPoint(
   y: number,
 ): number | null {
   const doc = root.ownerDocument as Document & {
-    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+    caretPositionFromPoint?: (
+      x: number,
+      y: number,
+    ) => { offsetNode: Node; offset: number } | null;
     caretRangeFromPoint?: (x: number, y: number) => Range | null;
   };
   const measure = (container: Node, offset: number) => {
@@ -126,14 +129,23 @@ function offsetFromPoint(
     return measure(caret.offsetNode, caret.offset);
   }
   const range = doc.caretRangeFromPoint?.(x, y);
-  if (range && (range.startContainer === root || root.contains(range.startContainer))) {
+  if (
+    range &&
+    (range.startContainer === root || root.contains(range.startContainer))
+  ) {
     return measure(range.startContainer, range.startOffset);
   }
   return null;
 }
 
 /** Renders RichText segments as plain spans on the public site. */
-export function RichTextSpan({ value, className }: { value: RichText; className?: string }) {
+export function RichTextSpan({
+  value,
+  className,
+}: {
+  value: RichText;
+  className?: string;
+}) {
   return (
     <span className={className}>
       {toSegments(value).map((seg, i) => (
@@ -213,7 +225,9 @@ export function EditableText({
     }
   };
 
-  const onKeyDown = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const onKeyDown = (
+    e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     if (e.key === "Escape") {
       e.stopPropagation();
       cancelled.current = true;
@@ -234,8 +248,6 @@ export function EditableText({
   if (!editMode) return <Tag className={className}>{value}</Tag>;
 
   if (!editing) {
-
-
     return (
       <Tag
         className={cx(className, editableClass)}
@@ -248,8 +260,13 @@ export function EditableText({
         onDoubleClick={(e: React.MouseEvent) => {
           e.preventDefault();
           e.stopPropagation();
-          const offset = offsetFromPoint(e.currentTarget as HTMLElement, e.clientX, e.clientY);
-          initialSelection.current = offset === null ? null : wordBoundsAt(value, offset);
+          const offset = offsetFromPoint(
+            e.currentTarget as HTMLElement,
+            e.clientX,
+            e.clientY,
+          );
+          initialSelection.current =
+            offset === null ? null : wordBoundsAt(value, offset);
           setEditing(true);
         }}
       >
@@ -262,13 +279,16 @@ export function EditableText({
     className: inlineEditorClass(error),
     value: draft,
     style: textColorOnEdit ? { color: textColorOnEdit } : undefined,
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    onChange: (
+      e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    ) => {
       setDraft(e.target.value);
       if (error) setError(false);
     },
     onBlur: commit,
     onKeyDown,
-    onClick: (e: React.MouseEvent<HTMLInputElement | HTMLTextAreaElement>) => e.stopPropagation(),
+    onClick: (e: React.MouseEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      e.stopPropagation(),
     "data-field-input": fieldKey,
   };
 
@@ -291,7 +311,9 @@ export function EditableText({
           }}
         />
       )}
-      {error && <span className={inlineErrorClass}>This field can’t be empty.</span>}
+      {error && (
+        <span className={inlineErrorClass}>This field can’t be empty.</span>
+      )}
     </Tag>
   );
 }
@@ -318,7 +340,9 @@ export function EditableRichText({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<RichText>(value);
   const [selection, setSelection] = useState<Offsets>(null);
-  const [toolbar, setToolbar] = useState<{ left: number; top: number } | null>(null);
+  const [toolbar, setToolbar] = useState<{ left: number; top: number } | null>(
+    null,
+  );
   const [error, setError] = useState(false);
   const rootRef = useRef<HTMLElement | null>(null);
   const toolbarRef = useRef<HTMLDivElement | null>(null);
@@ -335,7 +359,10 @@ export function EditableRichText({
     const height = toolbarRef.current?.offsetHeight ?? 40;
     const left = Math.max(
       margin,
-      Math.min(window.innerWidth - width - margin, rect.left + rect.width / 2 - width / 2),
+      Math.min(
+        window.innerWidth - width - margin,
+        rect.left + rect.width / 2 - width / 2,
+      ),
     );
     const above = rect.top - height - 10;
     const top =
@@ -420,14 +447,25 @@ export function EditableRichText({
       }
       cursor = segEnd;
     }
-    return { color: fullColor ? color : null, decorate: fullDecorate && decorate };
+    return {
+      color: fullColor ? color : null,
+      decorate: fullDecorate && decorate,
+    };
   };
 
-  const applyStyle = (style: { color?: string | null; decorate?: boolean | null }) => {
+  const applyStyle = (style: {
+    color?: string | null;
+    decorate?: boolean | null;
+  }) => {
     const root = rootRef.current;
     if (!root || !selection) return;
     const text = root.textContent ?? "";
-    const next = applyRange({ text, ranges: draft.ranges }, selection.start, selection.end, style);
+    const next = applyRange(
+      { text, ranges: draft.ranges },
+      selection.start,
+      selection.end,
+      style,
+    );
     setDraft(next);
     setError(false);
     requestAnimationFrame(() => {
@@ -454,7 +492,8 @@ export function EditableRichText({
       return;
     }
     const next = { ...draft, text: root?.textContent ?? draft.text };
-    if (JSON.stringify(next) !== JSON.stringify(value)) updateField(fieldKey, next);
+    if (JSON.stringify(next) !== JSON.stringify(value))
+      updateField(fieldKey, next);
   };
 
   if (!editMode) {
@@ -486,8 +525,13 @@ export function EditableRichText({
         onDoubleClick={(e: React.MouseEvent) => {
           e.preventDefault();
           e.stopPropagation();
-          const offset = offsetFromPoint(e.currentTarget as HTMLElement, e.clientX, e.clientY);
-          initialSelection.current = offset === null ? null : wordBoundsAt(value.text, offset);
+          const offset = offsetFromPoint(
+            e.currentTarget as HTMLElement,
+            e.clientX,
+            e.clientY,
+          );
+          initialSelection.current =
+            offset === null ? null : wordBoundsAt(value.text, offset);
           setEditing(true);
         }}
       >
@@ -521,7 +565,13 @@ export function EditableRichText({
         onKeyUp={refreshSelection}
         onBlur={(e: React.FocusEvent) => {
           // Ignore blur when focus moved into the floating toolbar.
-          if (toolbar && (e.relatedTarget as HTMLElement | null)?.closest("[data-rt-toolbar]")) return;
+          if (
+            toolbar &&
+            (e.relatedTarget as HTMLElement | null)?.closest(
+              "[data-rt-toolbar]",
+            )
+          )
+            return;
           commit();
         }}
         onPaste={(e: React.ClipboardEvent) => {
@@ -529,7 +579,10 @@ export function EditableRichText({
           const text = e.clipboardData.getData("text/plain");
           const root = rootRef.current;
           if (root) {
-            insertPlainText(root, multiline ? text : text.replace(/\s*\n\s*/g, " "));
+            insertPlainText(
+              root,
+              multiline ? text : text.replace(/\s*\n\s*/g, " "),
+            );
             refreshSelection();
           }
           setError(false);
@@ -565,7 +618,9 @@ export function EditableRichText({
           </span>
         ))}
       </Tag>
-      {error && <span className={inlineErrorClass}>This field can’t be empty.</span>}
+      {error && (
+        <span className={inlineErrorClass}>This field can’t be empty.</span>
+      )}
 
       {toolbar && (
         <div
@@ -580,9 +635,16 @@ export function EditableRichText({
               type="button"
               className={rtBtnPrimaryClass}
               aria-pressed={active.decorate}
-              onClick={() => applyStyle(active.decorate ? { decorate: null } : { color: "#087fc6", decorate: true })}
+              onClick={() =>
+                applyStyle(
+                  active.decorate
+                    ? { decorate: null }
+                    : { color: "#087fc6", decorate: true },
+                )
+              }
             >
-              <Palette size={14} /> {active.decorate ? "Remove highlight" : "Highlight"}
+              <Palette size={14} />{" "}
+              {active.decorate ? "Remove highlight" : "Highlight"}
             </button>
           ) : (
             <>
@@ -593,7 +655,8 @@ export function EditableRichText({
                   className={swatchClass}
                   style={{
                     background: color,
-                    outline: active.color === color ? "2px solid #fff" : undefined,
+                    outline:
+                      active.color === color ? "2px solid #fff" : undefined,
                     outlineOffset: "1px",
                   }}
                   title={`Colour ${color}`}
@@ -617,16 +680,31 @@ export function EditableRichText({
                 className={rtBtnClass}
                 title={active.decorate ? "Remove highlight" : "Highlight"}
                 aria-pressed={active.decorate}
-                onClick={() => applyStyle(active.decorate ? { decorate: null } : { decorate: true })}
+                onClick={() =>
+                  applyStyle(
+                    active.decorate ? { decorate: null } : { decorate: true },
+                  )
+                }
               >
                 Highlight
               </button>
             </>
           )}
-          <button type="button" className={rtBtnClass} title="Clear styling" onClick={() => applyStyle({ color: null, decorate: null })}>
+          <button
+            type="button"
+            className={rtBtnClass}
+            title="Clear styling"
+            onClick={() => applyStyle({ color: null, decorate: null })}
+          >
             <X size={14} />
           </button>
-          <button type="button" className={rtBtnClass} title="Done editing" aria-label="Done editing" onClick={commit}>
+          <button
+            type="button"
+            className={rtBtnClass}
+            title="Done editing"
+            aria-label="Done editing"
+            onClick={commit}
+          >
             <Check size={14} />
           </button>
         </div>
@@ -639,7 +717,12 @@ import { HERO_IMAGE_SIZES, POSTER_IMAGE_SIZES } from "@/shared/lib/imageSizes";
 import { UploadError } from "@/features/admin/components/UploadError";
 
 /** Image that reveals a centred upload card when clicked in the admin preview. */
-export function EditableImage({ fieldKey, image, className, priority = false }: {
+export function EditableImage({
+  fieldKey,
+  image,
+  className,
+  priority = false,
+}: {
   fieldKey: string;
   image: ImageRef;
   className?: string;
@@ -660,11 +743,23 @@ export function EditableImage({ fieldKey, image, className, priority = false }: 
       .mutateAsync({
         file,
         onOptimistic: (preview) =>
-          updateField(fieldKey, { ...original, url: preview.url, path: "", width: preview.width, height: preview.height }),
+          updateField(fieldKey, {
+            ...original,
+            url: preview.url,
+            path: "",
+            width: preview.width,
+            height: preview.height,
+          }),
         onRollback: () => updateField(fieldKey, original),
       })
       .then((data) => {
-        updateField(fieldKey, { ...original, url: data.url, path: data.path, width: data.width, height: data.height });
+        updateField(fieldKey, {
+          ...original,
+          url: data.url,
+          path: data.path,
+          width: data.width,
+          height: data.height,
+        });
         setOpen(false);
       })
       .catch((e) => {
@@ -706,7 +801,9 @@ export function EditableImage({ fieldKey, image, className, priority = false }: 
       {open && (
         <span className={imgEditCardClass} onClick={(e) => e.stopPropagation()}>
           <strong className="text-[0.875rem]">Upload image</strong>
-          <span className={imgEditPreviewClass}><img src={image.url} alt="" className={imgEditPreviewImgClass} /></span>
+          <span className={imgEditPreviewClass}>
+            <img src={image.url} alt="" className={imgEditPreviewImgClass} />
+          </span>
           <label className={imgEditDropClass}>
             <input
               type="file"
@@ -718,11 +815,19 @@ export function EditableImage({ fieldKey, image, className, priority = false }: 
                 e.target.value = "";
               }}
             />
-            {upload.isPending ? "Uploading…" : `Choose a file or drop it here · max ${MAX_IMAGE_LABEL}`}
+            {upload.isPending
+              ? "Uploading…"
+              : `Choose a file or drop it here · max ${MAX_IMAGE_LABEL}`}
           </label>
           <label className={imgEditAltClass}>
             Alt text
-            <input className={imgEditAltInputClass} value={image.alt} onChange={(e) => updateField(fieldKey, { ...image, alt: e.target.value })} />
+            <input
+              className={imgEditAltInputClass}
+              value={image.alt}
+              onChange={(e) =>
+                updateField(fieldKey, { ...image, alt: e.target.value })
+              }
+            />
           </label>
           {error && (
             <UploadError
@@ -736,7 +841,13 @@ export function EditableImage({ fieldKey, image, className, priority = false }: 
             />
           )}
           <span className={imgEditActionsClass}>
-            <button type="button" className={closeBtnClass} onClick={() => setOpen(false)}>Close</button>
+            <button
+              type="button"
+              className={closeBtnClass}
+              onClick={() => setOpen(false)}
+            >
+              Close
+            </button>
           </span>
         </span>
       )}

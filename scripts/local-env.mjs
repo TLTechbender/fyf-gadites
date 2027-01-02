@@ -3,11 +3,15 @@
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
-const raw = execFileSync("npx", ["supabase", "status", "-o", "json"], { encoding: "utf8" });
+const raw = execFileSync("npx", ["supabase", "status", "-o", "json"], {
+  encoding: "utf8",
+});
 const status = JSON.parse(raw.trim());
 
 if (!status.API_URL || !status.SERVICE_ROLE_KEY) {
-  console.error("Supabase local stack is not running. Run `npx supabase start` first.");
+  console.error(
+    "Supabase local stack is not running. Run `npx supabase start` first.",
+  );
   process.exit(1);
 }
 

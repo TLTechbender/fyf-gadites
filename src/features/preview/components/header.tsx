@@ -21,16 +21,25 @@ export function Header({ content }: { content: SiteContent }) {
         >
           <EditableText fieldKey="nav.brandMain" value={nav.brandMain} />
           <span className="ml-1.75 inline-block rounded-sm bg-yellow px-1.5 py-1 align-middle text-[0.9375rem] tracking-[-0.03125rem] transform-[rotate(-9deg)]">
-            <EditableText fieldKey="nav.brandEdition" value={nav.brandEdition} />
+            <EditableText
+              fieldKey="nav.brandEdition"
+              value={nav.brandEdition}
+            />
           </span>
           <span className="absolute bottom-0 left-px text-[0.4375rem] tracking-[0.0625rem] whitespace-nowrap max-phone:text-[0.375rem]">
-            <EditableText fieldKey="nav.brandCaption" value={nav.brandCaption} />
+            <EditableText
+              fieldKey="nav.brandCaption"
+              value={nav.brandCaption}
+            />
           </span>
         </a>
         <div className="flex gap-9 text-[0.8125rem] font-semibold max-tablet:hidden">
           {nav.links.map((link, i) => (
             <a key={link.href} href={link.href} className="hover:text-blue">
-              <EditableText fieldKey={`nav.links.${i}.label`} value={link.label} />
+              <EditableText
+                fieldKey={`nav.links.${i}.label`}
+                value={link.label}
+              />
             </a>
           ))}
         </div>
@@ -38,7 +47,11 @@ export function Header({ content }: { content: SiteContent }) {
           className="inline-flex items-center justify-center gap-4 rounded-[0.4375rem] border-0 bg-navy px-4.5 py-3 text-[0.75rem] leading-normal font-extrabold tracking-[0.025rem] text-white [transition:transform_0.2s,box-shadow_0.2s,background_0.2s] hover:transform-[translateY(-0.1875rem)] hover:shadow-[0_0.4375rem_#101c491f] active:transform-[translateY(0.0625rem)] active:shadow-none max-tablet:hidden"
           href="#register"
         >
-          <EditableText fieldKey="nav.ctaLabel"  value={nav.ctaLabel}  textColorOnEdit="#14161a" />
+          <EditableText
+            fieldKey="nav.ctaLabel"
+            value={nav.ctaLabel}
+            textColorOnEdit="#14161a"
+          />
           <ArrowUpRight size={17} aria-hidden="true" />
         </a>
         <MobileMenu nav={nav} />

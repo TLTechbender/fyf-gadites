@@ -44,7 +44,13 @@ export function Reveal({
 }
 
 /** Yellow highlighter bar that draws itself in with framer-motion. */
-export function HighlightBar({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+export function HighlightBar({
+  children,
+  delay = 0,
+}: {
+  children: ReactNode;
+  delay?: number;
+}) {
   const reduced = useReducedMotion();
   const { ref, inView } = useRevealInView<HTMLSpanElement>(0.4);
   return (
@@ -74,7 +80,11 @@ export function MotionRichText({ value }: { value: RichText }) {
             {seg.text}
           </span>
         );
-        return seg.decorate ? <HighlightBar key={i}>{inner}</HighlightBar> : inner;
+        return seg.decorate ? (
+          <HighlightBar key={i}>{inner}</HighlightBar>
+        ) : (
+          inner
+        );
       })}
     </span>
   );

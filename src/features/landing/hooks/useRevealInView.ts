@@ -17,16 +17,21 @@ export function useRevealInView<T extends HTMLElement>(amount = 0.15) {
 
     const check = () => {
       const r = el.getBoundingClientRect();
-      const visible = r.top < window.innerHeight * (1 - amount) && r.bottom > window.innerHeight * amount;
+      const visible =
+        r.top < window.innerHeight * (1 - amount) &&
+        r.bottom > window.innerHeight * amount;
       setInView(visible);
     };
 
     check();
     let io: IntersectionObserver | null = null;
     if ("IntersectionObserver" in window) {
-      io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-        threshold: amount,
-      });
+      io = new IntersectionObserver(
+        ([entry]) => setInView(entry.isIntersecting),
+        {
+          threshold: amount,
+        },
+      );
       io.observe(el);
     }
     window.addEventListener("scroll", check, { passive: true });

@@ -6,7 +6,11 @@ import { AdminShell } from "@/features/admin/components/AdminShell";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProtectedAdminLayout({ children }: { children: ReactNode }) {
+export default async function ProtectedAdminLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const user = await getAdminUser();
   if (!user) redirect("/admin/login");
 

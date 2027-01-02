@@ -8,7 +8,11 @@ export function getSelectionOffsets(root: HTMLElement): Offsets {
   const sel = window.getSelection();
   if (!sel || sel.rangeCount === 0) return null;
   const range = sel.getRangeAt(0);
-  if (!isInside(root, range.startContainer) || !isInside(root, range.endContainer)) return null;
+  if (
+    !isInside(root, range.startContainer) ||
+    !isInside(root, range.endContainer)
+  )
+    return null;
 
   const startRange = document.createRange();
   startRange.selectNodeContents(root);
@@ -31,7 +35,10 @@ export function getSelectionRect(root: HTMLElement): DOMRect | null {
   return rect;
 }
 
-function locate(root: HTMLElement, target: number): { node: Text; offset: number } {
+function locate(
+  root: HTMLElement,
+  target: number,
+): { node: Text; offset: number } {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let cursor = 0;
   let node = walker.nextNode() as Text | null;
@@ -46,7 +53,11 @@ function locate(root: HTMLElement, target: number): { node: Text; offset: number
   return { node: document.createTextNode(""), offset: 0 };
 }
 
-export function setSelectionOffsets(root: HTMLElement, start: number, end: number): void {
+export function setSelectionOffsets(
+  root: HTMLElement,
+  start: number,
+  end: number,
+): void {
   const a = locate(root, start);
   const b = locate(root, end);
   if (!a.node.parentNode) root.appendChild(a.node);

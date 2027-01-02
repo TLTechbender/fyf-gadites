@@ -1,5 +1,7 @@
-import { siteContentSchema, type SiteContent } from "@/shared/content/siteContentSchema";
-
+import {
+  siteContentSchema,
+  type SiteContent,
+} from "@/shared/content/siteContentSchema";
 
 export function parseContent(stored: unknown): SiteContent | null {
   const result = siteContentSchema.safeParse(stored);
@@ -7,12 +9,14 @@ export function parseContent(stored: unknown): SiteContent | null {
 }
 
 export function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .slice(0, 60) || "edition";
+  return (
+    name
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .slice(0, 60) || "edition"
+  );
 }

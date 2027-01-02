@@ -38,7 +38,8 @@ export function VisualEditor({
     () =>
       previewBridge.parent.listen(iframeRef.current, (message) => {
         if (message.type === "ready") setReady(true);
-        if (message.type === "change") onChangeRef.current(message.key, message.value);
+        if (message.type === "change")
+          onChangeRef.current(message.key, message.value);
       }),
     [reloadKey],
   );
@@ -51,7 +52,8 @@ export function VisualEditor({
   useEffect(() => {
     if (!apiRef) return;
     apiRef.current = {
-      scrollTo: (key) => previewBridge.parent.send(iframeRef.current, { type: "scroll", key }),
+      scrollTo: (key) =>
+        previewBridge.parent.send(iframeRef.current, { type: "scroll", key }),
     };
     return () => {
       apiRef.current = null;
@@ -59,17 +61,25 @@ export function VisualEditor({
   }, [apiRef]);
 
   const frameWidth =
-    device === "tablet" ? "w-3xl shrink-0" :
-    device === "mobile" ? "w-97.5 shrink-0" : "w-full";
+    device === "tablet"
+      ? "w-3xl shrink-0"
+      : device === "mobile"
+        ? "w-97.5 shrink-0"
+        : "w-full";
 
   return (
     <div className="flex h-full w-full min-h-0 flex-col gap-2.5">
       <div className="flex flex-wrap items-center gap-3">
         <span className="mr-auto inline-flex items-center gap-1.75 text-[0.75rem] text-muted">
-          <span className="h-1 w-1.75 rounded-full bg-admin-blue shadow-[0_0_0_0.1875rem_#1598e826]" /> Double-click any text to edit 
+          <span className="h-1 w-1.75 rounded-full bg-admin-blue shadow-[0_0_0_0.1875rem_#1598e826]" />{" "}
+          Double-click any text to edit
         </span>
         <div className="flex items-center gap-1.5">
-          <div className="inline-flex gap-0.5 rounded-lg border border-admin-border bg-white p-0.5" role="group" aria-label="Preview width">
+          <div
+            className="inline-flex gap-0.5 rounded-lg border border-admin-border bg-white p-0.5"
+            role="group"
+            aria-label="Preview width"
+          >
             {devices.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}

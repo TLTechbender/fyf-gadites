@@ -15,7 +15,9 @@ const email = process.env.ADMIN_EMAIL;
 const password = process.env.ADMIN_PASSWORD;
 
 if (!url || !serviceKey) {
-  console.error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env");
+  console.error(
+    "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env",
+  );
   process.exit(1);
 }
 if (!email || !password) {
@@ -62,11 +64,15 @@ if (adminError) {
 }
 console.log("Linked admin_users row");
 
-const { error: bucketError } = await db.storage.createBucket("site-assets", { public: true });
+const { error: bucketError } = await db.storage.createBucket("site-assets", {
+  public: true,
+});
 if (bucketError && !/already exists/i.test(bucketError.message)) {
   console.error("Bucket error:", bucketError.message);
   process.exit(1);
 }
 console.log("Storage bucket ready");
 
-console.log("\nDone. Start the app with `npm run dev` and sign in at /admin/login.");
+console.log(
+  "\nDone. Start the app with `npm run dev` and sign in at /admin/login.",
+);

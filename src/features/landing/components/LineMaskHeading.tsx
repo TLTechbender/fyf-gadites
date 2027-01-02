@@ -1,7 +1,11 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { toSegments, type RichText, type StyledRange } from "@/shared/content/siteContentSchema";
+import {
+  toSegments,
+  type RichText,
+  type StyledRange,
+} from "@/shared/content/siteContentSchema";
 import { useRevealInView } from "../hooks/useRevealInView";
 import { EASE, lineMask } from "../lib/motionVariants";
 import { HighlightBar } from "./Reveal";
@@ -28,10 +32,19 @@ export function LineMaskHeading({
     const end = offset + line.length;
     offset = end + 1;
     const ranges: StyledRange[] = value.ranges
-      .filter((r) => Math.min(r.start, r.end) < end && Math.max(r.start, r.end) > start)
+      .filter(
+        (r) =>
+          Math.min(r.start, r.end) < end && Math.max(r.start, r.end) > start,
+      )
       .map((r) => ({
-        start: Math.max(0, Math.min(line.length, Math.min(r.start, r.end) - start)),
-        end: Math.max(0, Math.min(line.length, Math.max(r.start, r.end) - start)),
+        start: Math.max(
+          0,
+          Math.min(line.length, Math.min(r.start, r.end) - start),
+        ),
+        end: Math.max(
+          0,
+          Math.min(line.length, Math.max(r.start, r.end) - start),
+        ),
         color: r.color,
         decorate: r.decorate,
       }));
@@ -51,11 +64,20 @@ export function LineMaskHeading({
           >
             {segments.map((seg, j) => {
               const inner = (
-                <span key={j} style={seg.color ? { color: seg.color } : undefined}>
+                <span
+                  key={j}
+                  style={seg.color ? { color: seg.color } : undefined}
+                >
                   {seg.text || "\u00A0"}
                 </span>
               );
-              return seg.decorate ? <HighlightBar key={j} delay={highlightDelay}>{inner}</HighlightBar> : inner;
+              return seg.decorate ? (
+                <HighlightBar key={j} delay={highlightDelay}>
+                  {inner}
+                </HighlightBar>
+              ) : (
+                inner
+              );
             })}
           </motion.span>
         </span>

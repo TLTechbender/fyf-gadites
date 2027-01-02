@@ -161,7 +161,9 @@ export function PublicLandingPage({ content }: { content: SiteContent }) {
                   <span>
                     {hero.footnoteLine1}
                     <br />
-                    <strong className="font-semibold text-navy">{hero.footnoteLine2}</strong>
+                    <strong className="font-semibold text-navy">
+                      {hero.footnoteLine2}
+                    </strong>
                   </span>
                 </div>
               </HeroCopyMotion>
@@ -245,12 +247,10 @@ export function PublicLandingPage({ content }: { content: SiteContent }) {
             );
           })}
         />
-        {
-          /**
-           * Todo: check back on others that are in the same dilemma
-           * Since we've given the user the ability to add or delete from these, it's possible to have nothing;;;
-           */
-}
+        {/**
+         * Todo: check back on others that are in the same dilemma
+         * Since we've given the user the ability to add or delete from these, it's possible to have nothing;;;
+         */}
         {gallery.posters.length > 0 ? (
           <section
             className="bg-[#f3f5f7] py-18.75 max-tablet:py-15 max-phone:py-12.5"
@@ -310,7 +310,11 @@ export function PublicLandingPage({ content }: { content: SiteContent }) {
               </div>
               <Reveal y={16} delay={0.3}>
                 <div className="mt-8.75 flex max-w-85 items-start gap-3 border-t border-[#e0e4e8] pt-6 text-[#07857d] max-phone:mt-6 max-phone:max-w-none max-phone:pt-4.5">
-                  <ShieldCheck size={23} aria-hidden="true" className="shrink-0" />
+                  <ShieldCheck
+                    size={23}
+                    aria-hidden="true"
+                    className="shrink-0"
+                  />
                   <p className="text-[0.6875rem] leading-[1.8] text-[#62687b]">
                     {registration.privacyText}
                   </p>

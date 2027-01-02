@@ -67,12 +67,12 @@ export function SiteInactive() {
               <span className={decorate}>breather.</span>
             </h1>
             <p className="m-0 max-w-[52ch] text-[clamp(0.9375rem,1.8vw,1.125rem)] leading-[1.65] text-muted">
-              This page isn&apos;t active right now — the current season may have wrapped up,
-              or we&apos;re cooking up the next one. Please check back soon. Thank you for
-              stopping by.
+              This page isn&apos;t active right now — the current season may
+              have wrapped up, or we&apos;re cooking up the next one. Please
+              check back soon. Thank you for stopping by.
             </p>
             <span className="inline-flex items-center gap-2 bg-admin-blue-soft px-4.5 py-2.25 text-[0.75rem] font-extrabold tracking-wider text-navy uppercase">
-              Check back soon 
+              Check back soon
             </span>
           </div>
         </section>
@@ -95,7 +95,10 @@ export function SiteInactive() {
           <br />
           <span className="text-muted">Fresh, Young &amp; Fervent.</span>
         </p>
-        <a className="text-[0.625rem] font-semibold max-phone:ml-auto max-phone:text-[0.5625rem]" href="#main">
+        <a
+          className="text-[0.625rem] font-semibold max-phone:ml-auto max-phone:text-[0.5625rem]"
+          href="#main"
+        >
           Back to top ↑
         </a>
       </footer>

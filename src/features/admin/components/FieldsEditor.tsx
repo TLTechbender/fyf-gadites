@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Crosshair, Search } from "lucide-react";
-import type { ImageRef, RichText, SiteContent } from "@/shared/content/siteContentSchema";
+import type {
+  ImageRef,
+  RichText,
+  SiteContent,
+} from "@/shared/content/siteContentSchema";
 import { getAtPath } from "@/shared/lib/pathUtils";
 import { fieldGroups, type FieldDef } from "../lib/field-config";
 import { FormFieldsEditor } from "./FormFieldsEditor";
@@ -34,7 +38,11 @@ export function FieldsEditor({
           field.path.toLowerCase().includes(query),
       ),
     }))
-    .filter((group) => group.fields.length > 0 || (group.id === "ticker" && (!query || "ticker".includes(query))));
+    .filter(
+      (group) =>
+        group.fields.length > 0 ||
+        (group.id === "ticker" && (!query || "ticker".includes(query))),
+    );
 
   const renderField = (field: FieldDef) => {
     const value = getAtPath(content, field.path);
@@ -76,7 +84,9 @@ export function FieldsEditor({
                     commit({ text, ranges: [] });
                   }}
                 />
-                <span className="text-[0.75rem] text-muted">Select text in Visual mode to colour or decorate it.</span>
+                <span className="text-[0.75rem] text-muted">
+                  Select text in Visual mode to colour or decorate it.
+                </span>
               </label>
             );
           }
@@ -92,7 +102,9 @@ export function FieldsEditor({
                   onChange={(e) => commit(e.target.value)}
                 >
                   {field.options?.map((option) => (
-                    <option key={option} value={option}>{option}</option>
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -101,7 +113,9 @@ export function FieldsEditor({
 
           if (field.type === "textarea" || field.type === "lines") {
             const textValue =
-              field.type === "lines" ? ((value as string[]) ?? []).join("\n") : String(value ?? "");
+              field.type === "lines"
+                ? ((value as string[]) ?? []).join("\n")
+                : String(value ?? "");
             return (
               <label className="grid gap-1.25 text-[0.78125rem] font-semibold text-admin-ink">
                 <span>{field.label}</span>
@@ -117,7 +131,11 @@ export function FieldsEditor({
                     )
                   }
                 />
-                {field.type === "lines" && <span className="text-[0.75rem] text-muted">One option per line.</span>}
+                {field.type === "lines" && (
+                  <span className="text-[0.75rem] text-muted">
+                    One option per line.
+                  </span>
+                )}
               </label>
             );
           }
@@ -152,11 +170,20 @@ export function FieldsEditor({
           aria-label="Search fields"
         />
       </div>
-      {groups.length === 0 && <p className="py-7 text-center text-muted">No fields match “{filter}”.</p>}
+      {groups.length === 0 && (
+        <p className="py-7 text-center text-muted">
+          No fields match “{filter}”.
+        </p>
+      )}
       {groups.map((group) => (
-        <section key={group.id} className="rounded-xl border border-admin-border bg-admin-surface">
+        <section
+          key={group.id}
+          className="rounded-xl border border-admin-border bg-admin-surface"
+        >
           <header className="sticky top-0 z-2 flex items-center justify-between gap-2.5 rounded-t-xl border-b border-admin-border bg-white/94 px-3.5 py-2.75 backdrop-blur-sm">
-            <h3 className="m-0 text-[0.8125rem] font-extrabold tracking-[0.02em] text-navy">{group.title}</h3>
+            <h3 className="m-0 text-[0.8125rem] font-extrabold tracking-[0.02em] text-navy">
+              {group.title}
+            </h3>
             {group.anchor && onLocate && (
               <button
                 type="button"
@@ -178,7 +205,9 @@ export function FieldsEditor({
             )}
             {group.id === "gallery" && (
               <div className="mt-1 grid gap-3 border-t border-admin-border pt-3.5">
-                <h4 className="m-0 text-[0.75rem] font-extrabold tracking-[0.02em] text-navy uppercase">Gallery posters</h4>
+                <h4 className="m-0 text-[0.75rem] font-extrabold tracking-[0.02em] text-navy uppercase">
+                  Gallery posters
+                </h4>
                 <GalleryPostersEditor
                   posters={content.gallery.posters}
                   onChange={(posters) => onChange("gallery.posters", posters)}
@@ -187,10 +216,14 @@ export function FieldsEditor({
             )}
             {group.id === "registration" && (
               <div className="mt-1 grid gap-3 border-t border-admin-border pt-3.5">
-                <h4 className="m-0 text-[0.75rem] font-extrabold tracking-[0.02em] text-navy uppercase">Form questions</h4>
+                <h4 className="m-0 text-[0.75rem] font-extrabold tracking-[0.02em] text-navy uppercase">
+                  Form questions
+                </h4>
                 <FormFieldsEditor
                   fields={content.registration.form.fields}
-                  onChange={(fields) => onChange("registration.form.fields", fields)}
+                  onChange={(fields) =>
+                    onChange("registration.form.fields", fields)
+                  }
                 />
               </div>
             )}

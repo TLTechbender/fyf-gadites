@@ -8,7 +8,11 @@ export function isTimeout(error: unknown): boolean {
 /** Validation / conversion failures shouldn't offer a Retry button. */
 export function isRetryableError(error: unknown): boolean {
   if (!(error instanceof ApiClientError)) return true;
-  return !["PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "BAD_REQUEST"].includes(error.code);
+  return ![
+    "PAYLOAD_TOO_LARGE",
+    "UNSUPPORTED_MEDIA_TYPE",
+    "BAD_REQUEST",
+  ].includes(error.code);
 }
 
 /** Human-readable, action-specific error copy for admin mutations. */
@@ -29,5 +33,7 @@ export function describeActionError(error: unknown, action: string): string {
         return error.message || `Couldn’t ${action.toLowerCase()}.`;
     }
   }
-  return error instanceof Error ? error.message : `Couldn’t ${action.toLowerCase()}.`;
+  return error instanceof Error
+    ? error.message
+    : `Couldn’t ${action.toLowerCase()}.`;
 }

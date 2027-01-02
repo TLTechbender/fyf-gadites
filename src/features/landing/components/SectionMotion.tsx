@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import type { SiteContent } from "@/shared/content/siteContentSchema";
 import {
   EASE,
@@ -27,10 +32,19 @@ const closingSpan =
   "text-[0.5625rem] font-bold tracking-[0.1125rem] text-[#9db9da] max-phone:text-[0.5rem] max-phone:tracking-[0.075rem]";
 
 /** Registration section with subtle two-column parallax (reversible by scroll). */
-export function RegistrationParallax({ intro, form }: { intro: ReactNode; form: ReactNode }) {
+export function RegistrationParallax({
+  intro,
+  form,
+}: {
+  intro: ReactNode;
+  form: ReactNode;
+}) {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
   const introY = useTransform(scrollYProgress, [0, 1], [0, -28]);
   const formY = useTransform(scrollYProgress, [0, 1], [0, 24]);
   return (
@@ -39,17 +53,28 @@ export function RegistrationParallax({ intro, form }: { intro: ReactNode; form: 
       className="mx-auto grid w-[min(73.75rem,100%-6rem)] grid-cols-[0.87fr_1.13fr] items-start gap-22.5 py-25 max-laptop:w-[calc(100%-4rem)] max-laptop:gap-12.5 max-tablet:w-[calc(100%-2.75rem)] max-tablet:grid-cols-[0.8fr_1.2fr] max-tablet:gap-7.5 max-tablet:py-16.25 max-phone:w-[calc(100%-2.5rem)] max-phone:grid-cols-1 max-phone:gap-7.5 max-phone:py-13.75"
       id="register"
     >
-      <motion.div style={reduced ? undefined : { y: introY }}>{intro}</motion.div>
+      <motion.div style={reduced ? undefined : { y: introY }}>
+        {intro}
+      </motion.div>
       <motion.div style={reduced ? undefined : { y: formY }}>{form}</motion.div>
     </section>
   );
 }
 
 /** About section with heading/cards parallax. */
-export function AboutParallax({ heading, features }: { heading: ReactNode; features: ReactNode }) {
+export function AboutParallax({
+  heading,
+  features,
+}: {
+  heading: ReactNode;
+  features: ReactNode;
+}) {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
   const headY = useTransform(scrollYProgress, [0, 1], [0, -20]);
   const cardsY = useTransform(scrollYProgress, [0, 1], [0, 18]);
   return (
@@ -58,7 +83,9 @@ export function AboutParallax({ heading, features }: { heading: ReactNode; featu
       className={`${container} py-22.5 max-tablet:py-16.25 max-phone:py-13.75`}
       id="about"
     >
-      <motion.div style={reduced ? undefined : { y: headY }}>{heading}</motion.div>
+      <motion.div style={reduced ? undefined : { y: headY }}>
+        {heading}
+      </motion.div>
       <motion.div
         className="grid grid-cols-[1fr_1.08fr_1fr] gap-4.5 max-tablet:gap-3.25 max-phone:grid-cols-1 max-phone:gap-3.5"
         style={reduced ? undefined : { y: cardsY }}
@@ -95,7 +122,13 @@ export function FeatureCardMotion({
       animate={reduced ? undefined : inView ? "visible" : "hidden"}
       whileHover={reduced ? undefined : { y: -6 }}
       transition={{ duration: 0.6, delay: index * 0.1, ease: EASE }}
-      {...(reduced ? {} : { style: tilt.style, onPointerMove: tilt.onPointerMove, onPointerLeave: tilt.onPointerLeave })}
+      {...(reduced
+        ? {}
+        : {
+            style: tilt.style,
+            onPointerMove: tilt.onPointerMove,
+            onPointerLeave: tilt.onPointerLeave,
+          })}
     >
       <motion.div
         className="mb-7.25 flex items-center justify-between max-tablet:mb-5 max-phone:mb-3.5"
@@ -130,7 +163,12 @@ export function FeatureCardMotion({
 }
 
 /** About heading with line-mask + paragraph slide. */
-export function AboutHeadingMotion({ eyebrow, line1, line2, paragraph }: {
+export function AboutHeadingMotion({
+  eyebrow,
+  line1,
+  line2,
+  paragraph,
+}: {
   eyebrow: string;
   line1: string;
   line2: string;
@@ -174,7 +212,13 @@ export function AboutHeadingMotion({ eyebrow, line1, line2, paragraph }: {
 }
 
 /** Gallery section title with line-mask. */
-export function GalleryTitleMotion({ eyebrow, line1, line2, para1, para2 }: {
+export function GalleryTitleMotion({
+  eyebrow,
+  line1,
+  line2,
+  para1,
+  para2,
+}: {
   eyebrow: string;
   line1: string;
   line2: string;
@@ -209,7 +253,9 @@ export function GalleryTitleMotion({ eyebrow, line1, line2, para1, para2 }: {
         animate={reduced ? undefined : inView ? "visible" : "hidden"}
         transition={{ duration: 0.55, delay: 0.18, ease: EASE }}
       >
-        {para1}<br />{para2}
+        {para1}
+        <br />
+        {para2}
       </motion.p>
     </div>
   );
@@ -219,7 +265,10 @@ export function GalleryTitleMotion({ eyebrow, line1, line2, para1, para2 }: {
 export function TickerMotion({ items }: { items: SiteContent["ticker"] }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
   const x = useTransform(scrollYProgress, [0, 1], [0, -40]);
   const { ref: setInEl, inView } = useRevealInView<HTMLDivElement>(0.4);
   return (
@@ -249,7 +298,13 @@ export function TickerMotion({ items }: { items: SiteContent["ticker"] }) {
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
-              animate={reduced ? undefined : inView ? { scale: [1, 1.25, 1], rotate: [0, 20, 0] } : { scale: 1 }}
+              animate={
+                reduced
+                  ? undefined
+                  : inView
+                    ? { scale: [1, 1.25, 1], rotate: [0, 20, 0] }
+                    : { scale: 1 }
+              }
               transition={{ duration: 0.5, delay: i * 0.08, ease: EASE }}
             >
               <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
@@ -262,7 +317,13 @@ export function TickerMotion({ items }: { items: SiteContent["ticker"] }) {
 }
 
 /** Doodle with sway-in and continuously twirling sparkles. */
-export function DoodleMotion({ line1, line2 }: { line1: string; line2: string }) {
+export function DoodleMotion({
+  line1,
+  line2,
+}: {
+  line1: string;
+  line2: string;
+}) {
   const reduced = useReducedMotion();
   const { ref, inView } = useRevealInView<HTMLDivElement>(0.2);
   return (
@@ -296,7 +357,11 @@ export function DoodleMotion({ line1, line2 }: { line1: string; line2: string })
 }
 
 /** Closing section: line-mask headline + *Trybe* spring + glow + CTA. */
-export function ClosingMotion({ content }: { content: SiteContent["closing"] }) {
+export function ClosingMotion({
+  content,
+}: {
+  content: SiteContent["closing"];
+}) {
   const reduced = useReducedMotion();
   const { ref, inView } = useRevealInView<HTMLDivElement>(0.25);
   return (
@@ -320,7 +385,10 @@ export function ClosingMotion({ content }: { content: SiteContent["closing"] }) 
         </motion.span>
         <h2 className="m-[1.125rem_0_1.625rem] text-[2.6875rem] leading-[1.13] font-extrabold tracking-[-0.1125rem] text-white max-phone:text-[2.1875rem]">
           <LineMaskHeading
-            value={{ text: `${content.headingLine1}\n${content.headingLine2}`, ranges: [] }}
+            value={{
+              text: `${content.headingLine1}\n${content.headingLine2}`,
+              ranges: [],
+            }}
             className={closingSpan}
           />
           <motion.em
@@ -379,7 +447,9 @@ export function FooterMotion({ content }: { content: SiteContent["footer"] }) {
         className="mr-auto ml-3.75 text-[0.625rem] leading-[1.9] text-[#535e75] max-tablet:ml-0 max-phone:m-0 max-phone:text-[0.5625rem]"
         {...item(0.08)}
       >
-        {content.line1}<br /><span className="text-muted">{content.line2}</span>
+        {content.line1}
+        <br />
+        <span className="text-muted">{content.line2}</span>
       </motion.p>
       <motion.a
         className="text-[0.625rem] font-semibold max-phone:ml-auto max-phone:text-[0.5625rem]"

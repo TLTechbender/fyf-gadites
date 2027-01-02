@@ -1,7 +1,5 @@
 # FYF 4.0 — Gadites UI
 
-
-
 My guy Adekuoroye texted me like "Hey bro, what's good, can you get back in the kitchen?". I asked
 what was on the menu, he pointed me at the FYF registration site, and the brief
 was simple to say and annoying to do:
@@ -17,8 +15,8 @@ In my mind, I was like Hell no, ain't know way I'm editing text, been there done
 
 From experience, clients don't enjoy Sanity's dark UI. They don't want to learn a
 platform, remember to hit save, or toggle between a studio and the actual site
-just to change one line of copy. They think in terms of *"the thing on the
-screen"*, not documents, schemas and publishing workflows. Give them a CMS and
+just to change one line of copy. They think in terms of _"the thing on the
+screen"_, not documents, schemas and publishing workflows. Give them a CMS and
 they either don't use it, or they call you to help dem do the thing you didnt
 want to do in the first place.
 
@@ -37,7 +35,7 @@ after this ships, they're happy and I don't get the 11pm messages. Every editabl
 surface here is a boundary I drew once, in code, instead of answering tickets
 forever.
 
-## Not rebuilding Squarespace/Wordpress 
+## Not rebuilding Squarespace/Wordpress
 
 This is deliberately **not** a page builder. No drag-and-drop, no adding
 sections, no reordering cards, no rich-text toolbar.
@@ -72,19 +70,19 @@ bundle, ship it. But two things made me pick Next.js:
 
 Would I still pick it? Yes. Would I change parts of it? Also yes — see below.
 
-## The stack *(subject to change sha)*
+## The stack _(subject to change sha)_
 
-| Piece | Choice | Why |
-|---|---|---|
-| Framework | Next.js (App Router), TypeScript | SSR metadata, route handlers, on-demand revalidation |
-| UI | React + Lucide icons | Same icon language as the original site |
-| Backend | Supabase — Postgres, Auth, Storage | One vendor for content, people and images |
-| Data model | `events`, `registrations`, `admin_users` | Multi-edition from day one |
-| Content | `published` + `draft` JSONB per edition | Safe editing, explicit publish |
-| Validation | Zod + React Hook Form | Shared schema across routes, content and form |
-| Client data | TanStack Query | Caching, retries, one hook per operation |
-| Styling | Original compiled Tailwind v4.3.3 CSS, pruned | Pixel parity first, then trimmed 69 KB → 25 KB |
-| Hosting | Vercel; Supabase for data | Env vars keep dev and prod separate |
+| Piece       | Choice                                        | Why                                                  |
+| ----------- | --------------------------------------------- | ---------------------------------------------------- |
+| Framework   | Next.js (App Router), TypeScript              | SSR metadata, route handlers, on-demand revalidation |
+| UI          | React + Lucide icons                          | Same icon language as the original site              |
+| Backend     | Supabase — Postgres, Auth, Storage            | One vendor for content, people and images            |
+| Data model  | `events`, `registrations`, `admin_users`      | Multi-edition from day one                           |
+| Content     | `published` + `draft` JSONB per edition       | Safe editing, explicit publish                       |
+| Validation  | Zod + React Hook Form                         | Shared schema across routes, content and form        |
+| Client data | TanStack Query                                | Caching, retries, one hook per operation             |
+| Styling     | Original compiled Tailwind v4.3.3 CSS, pruned | Pixel parity first, then trimmed 69 KB → 25 KB       |
+| Hosting     | Vercel; Supabase for data                     | Env vars keep dev and prod separate                  |
 
 Local Supabase CLI is set up (lean stack + migrations + generated `.env.local`).
 
@@ -98,7 +96,7 @@ One component renders both the public site and the admin preview:
    └── /preview  (iframe)       → draft content, edit handles switched on
 ```
 
-- **Visual mode:** the preview *is* the page. Double-click a text block to edit
+- **Visual mode:** the preview _is_ the page. Double-click a text block to edit
   in place; select a portion and use the floating toolbar to colour it (hero,
   ticker) or apply the fixed blue + highlight decoration (registration heading).
   Click an image for an Upload / Replace card, delete or add gallery posters,
@@ -129,7 +127,7 @@ Pixel parity wasn't eyeballed: I reused the original stylesheet and compared
 computed styles element by element against the live site — 29 selectors, ~20
 properties each, zero mismatches.
 
-## What I deliberately did *not* build
+## What I deliberately did _not_ build
 
 - No page builder, no drag-and-drop, no rich-text toolbar.
 - No multiple admin roles — seeded admins, one job.
@@ -144,7 +142,6 @@ This direction was heavily inspired by **[@Lambdola](https://github.com/Lambdola
 — from one very lit WhatsApp status. The idea that stuck was: don't make the
 client stress and as a consequence stress you more: make the tool feel like the thing they're already looking
 at. Double-click the page, type, click an image, upload. No mental translation.
-
 
 ## Setup with Supabase
 
@@ -178,22 +175,22 @@ The first request seeds the FYF 4.0 edition with the bundled content.
 
 ### Environment variables
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Auth (sign-in) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only writes; never expose |
+| Variable                         | Purpose                               |
+| -------------------------------- | ------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`       | Supabase project URL                  |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`  | Auth (sign-in)                        |
+| `SUPABASE_SERVICE_ROLE_KEY`      | Server-only writes; never expose      |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seeded admin, used by `npm run setup` |
-| `NEXT_PUBLIC_SITE_URL` | Canonical site URL |
+| `NEXT_PUBLIC_SITE_URL`           | Canonical site URL                    |
 
 ### Scripts
 
-| Script | Does |
-| --- | --- |
-| `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run setup` | Creates the admin auth user + links `admin_users` (needs `.env`) |
-| `npm run placeholders` | Regenerates the placeholder artwork |
+| Script                            | Does                                                             |
+| --------------------------------- | ---------------------------------------------------------------- |
+| `npm run dev` / `build` / `start` | Next.js dev server / production build / serve                    |
+| `npm run typecheck`               | `tsc --noEmit`                                                   |
+| `npm run setup`                   | Creates the admin auth user + links `admin_users` (needs `.env`) |
+| `npm run placeholders`            | Regenerates the placeholder artwork                              |
 
 ## Placeholder images
 

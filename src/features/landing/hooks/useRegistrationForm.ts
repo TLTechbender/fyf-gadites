@@ -4,7 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import type { FormFieldDef } from "@/shared/content/siteContentSchema";
 
-import { buildRegistrationSchema, type DynamicFormValues } from "../lib/registrationFormSchema";
+import {
+  buildRegistrationSchema,
+  type DynamicFormValues,
+} from "../lib/registrationFormSchema";
 import { apiClient, ApiClientError } from "@/shared/lib/apiUtilsClient";
 
 type SubmitErrorDetails = { fieldErrors?: Record<string, string> };
@@ -12,21 +15,14 @@ type SubmitErrorDetails = { fieldErrors?: Record<string, string> };
 export type UseRegistrationFormOptions = {
   fields: FormFieldDef[];
   mode?: UseFormProps<DynamicFormValues>["mode"];
- 
 };
 
-export function useRegistrationForm({
-  fields,
-
-}: UseRegistrationFormOptions) {
-
-const resolver = zodResolver(buildRegistrationSchema(fields));
+export function useRegistrationForm({ fields }: UseRegistrationFormOptions) {
+  const resolver = zodResolver(buildRegistrationSchema(fields));
 
   const form = useForm<DynamicFormValues>({
     resolver,
     mode: "onChange",
-  
-    
   });
 
   const mutation = useMutation({
@@ -42,7 +38,8 @@ const resolver = zodResolver(buildRegistrationSchema(fields));
         await mutation.mutateAsync(values);
       } catch (error) {
         if (error instanceof ApiClientError) {
-          const fieldErrors = (error.details as SubmitErrorDetails | undefined)?.fieldErrors;
+          const fieldErrors = (error.details as SubmitErrorDetails | undefined)
+            ?.fieldErrors;
           if (fieldErrors) {
             for (const [key, message] of Object.entries(fieldErrors)) {
               form.setError(key as keyof DynamicFormValues, { message });
@@ -52,7 +49,9 @@ const resolver = zodResolver(buildRegistrationSchema(fields));
       }
     },
     () => {
-      form.setError("root", { message: "Please check the highlighted fields." });
+      form.setError("root", {
+        message: "Please check the highlighted fields.",
+      });
     },
   );
 
@@ -66,7 +65,6 @@ const resolver = zodResolver(buildRegistrationSchema(fields));
 
   const reset = () => {
     form.reset();
-
   };
 
   const submitError =
